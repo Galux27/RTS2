@@ -22,6 +22,12 @@ public class CameraController : MonoBehaviour
     const float ZoomInLimit = 5f, ZoomOutLimit = 15f;
     Camera GameCamera;
 
+
+    public Camera GetCamera()
+    {
+        return GameCamera;
+    }
+
     private void Awake()
     {
         GameCamera = GetComponent<Camera>();

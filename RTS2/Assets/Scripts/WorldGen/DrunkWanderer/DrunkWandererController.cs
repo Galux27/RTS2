@@ -127,6 +127,9 @@ public class DrunkWandererController : MonoBehaviour
         DrunkWandererResult result = new DrunkWandererResult(resultWidth, resultHeight, Positions, cornerAsBatchCoords);
 
         DrunkWandererResult neighbour = GetNeighbourIfExists(Vector2Int.up, overworldStartCorner);
+        Vector2Int drunkStart = new Vector2Int();
+        Vector2Int drunkEnd = new Vector2Int();
+        List<Vector2Int> positions = new List<Vector2Int>();
         if (neighbour != null)
         {
             for(int x = 0; x < resultWidth; x+=WorldChunkManager.ChunkBatchSize)
@@ -134,6 +137,24 @@ public class DrunkWandererController : MonoBehaviour
                 if (OverworldGenerator.Instance.GetOverworldTile( result.Data[x,resultHeight-1].OverworldCoords).Features.Contains(OverworldFeature.River) 
                     && OverworldGenerator.Instance.GetOverworldTile(neighbour.Data[x, 0].OverworldCoords).Features.Contains(OverworldFeature.River))
                 {
+                    drunkEnd = RiverPoints[result.Data[x, resultHeight - 1].OverworldCoords];//RiverPoints[neighbour.Data[x, 0].OverworldCoords];
+                    drunkStart = RiverPoints[result.Data[x, resultHeight - 1].OverworldCoords];
+                    drunkEnd.y = resultHeight - 1;
+                    positions.Add(drunkStart);
+                    positions.Add(drunkEnd);
+                    result.AddAdditionalDrunkWanderer(positions);
+                    Debug.Log("Adding additional drunk wanderer: " + drunkEnd + " to " + drunkStart);
+
+                    positions.Clear();
+
+                    drunkEnd = RiverPoints[neighbour.Data[x, 0].OverworldCoords];
+                    drunkStart = RiverPoints[neighbour.Data[x, 0].OverworldCoords];
+                    drunkEnd.y = 0;
+                    positions.Add(drunkStart);
+                    positions.Add(drunkEnd);
+                    neighbour.AddAdditionalDrunkWanderer(positions);
+                    Debug.Log("Adding additional drunk wanderer: " + drunkEnd + " to " + drunkStart);
+
                     //create an extra drunk wanderer and run it through between the two points in the drunk wanderers
                 }
             }
@@ -148,6 +169,24 @@ public class DrunkWandererController : MonoBehaviour
                     && OverworldGenerator.Instance.GetOverworldTile(result.Data[x, 0].OverworldCoords).Features.Contains(OverworldFeature.River))
                 {
                     //create an extra drunk wanderer and run it through between the two points in the drunk wanderers
+                    drunkEnd = RiverPoints[result.Data[x, 0].OverworldCoords];//RiverPoints[neighbour.Data[x, 0].OverworldCoords];
+                    drunkStart = RiverPoints[result.Data[x, 0].OverworldCoords];
+                    drunkEnd.y = 0;
+                    positions.Add(drunkStart);
+                    positions.Add(drunkEnd);
+                    result.AddAdditionalDrunkWanderer(positions);
+                    //add something to refresh existing chunk
+                    positions.Clear();
+                    Debug.Log("Adding additional drunk wanderer: " +drunkEnd+" to "+drunkStart);
+
+                    drunkEnd = RiverPoints[neighbour.Data[x, resultHeight - 1].OverworldCoords];
+                    drunkStart = RiverPoints[neighbour.Data[x, resultHeight - 1].OverworldCoords];
+                    drunkEnd.y = resultHeight - 1;
+                    positions.Add(drunkStart);
+                    positions.Add(drunkEnd);
+                    neighbour.AddAdditionalDrunkWanderer(positions);
+                    Debug.Log("Adding additional drunk wanderer: " + drunkEnd + " to " + drunkStart);
+
                 }
             }
         }
@@ -161,6 +200,24 @@ public class DrunkWandererController : MonoBehaviour
                     && OverworldGenerator.Instance.GetOverworldTile(result.Data[resultWidth-1, y].OverworldCoords).Features.Contains(OverworldFeature.River))
                 {
                     //create an extra drunk wanderer and run it through between the two points in the drunk wanderers
+                    drunkEnd = RiverPoints[result.Data[ resultWidth - 1,y].OverworldCoords];//RiverPoints[neighbour.Data[x, 0].OverworldCoords];
+                    drunkStart = RiverPoints[result.Data[resultWidth - 1,y].OverworldCoords];
+                    drunkEnd.x = resultWidth-1;
+                    positions.Add(drunkStart);
+                    positions.Add(drunkEnd);
+                    result.AddAdditionalDrunkWanderer(positions);
+                    Debug.Log("Adding additional drunk wanderer: " + drunkEnd + " to " + drunkStart);
+
+                    positions.Clear();
+
+                    drunkEnd = RiverPoints[neighbour.Data[ 0,y].OverworldCoords];
+                    drunkStart = RiverPoints[neighbour.Data[ 0,y].OverworldCoords];
+                    drunkEnd.x = 0;
+                    positions.Add(drunkStart);
+                    positions.Add(drunkEnd);
+                    neighbour.AddAdditionalDrunkWanderer(positions);
+                    Debug.Log("Adding additional drunk wanderer: " + drunkEnd + " to " + drunkStart);
+
                 }
             }
         }
@@ -174,6 +231,23 @@ public class DrunkWandererController : MonoBehaviour
                     && OverworldGenerator.Instance.GetOverworldTile(neighbour.Data[resultWidth - 1, y].OverworldCoords).Features.Contains(OverworldFeature.River))
                 {
                     //create an extra drunk wanderer and run it through between the two points in the drunk wanderers
+                    drunkEnd = RiverPoints[neighbour.Data[resultWidth - 1, y].OverworldCoords];//RiverPoints[neighbour.Data[x, 0].OverworldCoords];
+                    drunkStart = RiverPoints[neighbour.Data[resultWidth - 1, y].OverworldCoords];
+                    drunkEnd.x = resultWidth - 1;
+                    positions.Add(drunkStart);
+                    positions.Add(drunkEnd);
+                    neighbour.AddAdditionalDrunkWanderer(positions);
+                    Debug.Log("Adding additional drunk wanderer: " + drunkEnd + " to " + drunkStart);
+
+                    positions.Clear();
+
+                    drunkEnd = RiverPoints[result.Data[0, y].OverworldCoords];
+                    drunkStart = RiverPoints[result.Data[0, y].OverworldCoords];
+                    drunkEnd.x = 0;
+                    positions.Add(drunkStart);
+                    positions.Add(drunkEnd);
+                    result.AddAdditionalDrunkWanderer(positions);
+                    Debug.Log("Adding additional drunk wanderer: " + drunkEnd + " to " + drunkStart);
                 }
             }
         }

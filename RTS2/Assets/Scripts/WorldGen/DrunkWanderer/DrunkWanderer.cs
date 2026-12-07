@@ -89,6 +89,52 @@ public class DrunkWandererResult
     public List<DrunkWandererTarget> Targets;
     Vector2Int startPosition = new Vector2Int();
 
+
+    public void AddAdditionalDrunkWanderer(List<Vector2Int> positions)
+    {
+        DrunkWandererInstance instance = new DrunkWandererInstance(new DrunkWandererTarget(positions));
+        int count = 0;
+        List<Vector2Int> newCoords = new List<Vector2Int>();
+        while (count < 1000 && instance.ReachedTarget() == false)
+        {
+            newCoords.Add(instance.Update());
+            count++;
+        }
+
+        int size = 0;
+        Vector2Int curCoords = new Vector2Int();
+        int width = DrunkWanderer.Width();
+        int height = DrunkWanderer.Height();
+        bool[,] expandedData = new bool[width, height];
+
+        for (int q = 0; q < newCoords.Count; q++)
+        {
+            curCoords = newCoords[q];
+            size = FeatureRiver.CalculateRiverWidth(OverworldGenerator.Instance.GetOverworldTile(Data[curCoords.x, curCoords.y].OverworldCoords).RiverPoint);
+            for (int x1 = curCoords.x - size; x1 < curCoords.x + size; x1++)
+            {
+                for (int y1 = curCoords.y - size; y1 < curCoords.y + size; y1++)
+                {
+                    if (x1 >= 0 && y1 >= 0 && x1 < width - 1 && y1 < height - 1)
+                    {
+                        expandedData[x1, y1] = true;
+                    }
+                }
+            }
+        }
+        for (int x = 0; x < width; x++)
+        {
+            for (int y = 0; y < height; y++)
+            {
+                if (expandedData[x, y])
+                {
+                    Data[x, y].HasWater = true;
+                }
+            }
+        }
+    }
+
+
     void CalculateStartPosition()
     {
       
