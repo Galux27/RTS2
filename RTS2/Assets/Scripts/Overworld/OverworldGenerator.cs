@@ -268,11 +268,15 @@ public class OverworldGenerator : MonoBehaviour, ISerialize
             WorldCenter = OverworldStartingCoords * WorldChunkManager.ChunkBatchSize;
             // OverworldStartingCoords = new Vector2Int(Mathf.RoundToInt(Random.Range(OverworldWidth * .1f, OverworldWidth * .9f)), Mathf.RoundToInt(Random.Range(OverworldWidth * .1f, OverworldWidth * .9f)));
             //hasSetOverworldStartingCoords = true;
-            CameraController.Instance.SetInitialPosition(WorldCenter);
+            CameraController.Instance.SetCameraPosition(WorldCenter);
         }
         return Vector2Int.zero ;
     }
 
+    public Vector2Int ConvertOverworldCoordsToWorldCoordsTo(Vector2Int coords)
+    {
+        return new Vector2Int(coords.x * WorldChunkManager.ChunkBatchSize, coords.y * WorldChunkManager.ChunkBatchSize); ;
+    }
 
     public void GenerateWithoutCoroutine()
     {

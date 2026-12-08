@@ -33,7 +33,7 @@ public class CameraController : MonoBehaviour
         GameCamera = GetComponent<Camera>();
     }
 
-    public void SetInitialPosition(Vector2 position)
+    public void SetCameraPosition(Vector2 position)
     {
         this.transform.position = new Vector3(position.x, position.y, -10);
     }
@@ -44,7 +44,7 @@ public class CameraController : MonoBehaviour
     {
         WorldChunkManager.Instance.ConvertPositionToChunkAndLocalCoords(this.transform.position.x, this.transform.position.y, out Batch, out Chunk, out Tile);
     }
-
+    public Vector2Int Coords=new Vector2Int();
     void Update()
     {
         GetCoords();
@@ -69,7 +69,11 @@ public class CameraController : MonoBehaviour
 
         GameCamera.orthographicSize = Mathf.Clamp(GameCamera.orthographicSize, ZoomInLimit, ZoomOutLimit);
 
+      
         this.transform.position = RoundPosition(this.transform.position);
+        Coords.x = Mathf.RoundToInt(this.transform.position.x);
+        Coords.y = Mathf.RoundToInt(this.transform.position.y);
+
     }
 
     const float increment = 1f / 64;
