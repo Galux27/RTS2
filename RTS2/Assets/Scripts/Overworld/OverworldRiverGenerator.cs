@@ -62,7 +62,16 @@ public class OverworldRiverGenerator : OverworldFeatureGenerator
            for(int q = 0; q < rivers[x].TilesInRiver.Count; q++)
             {
                 coords = rivers[x].TilesInRiver[q];
-                world[coords.x, coords.y].AddFeatureToTile(OverworldFeature.River);
+                if (q > 0) {
+                    world[coords.x, coords.y].AddRiverData(rivers[x].TilesInRiver[q - 1], true);
+                }
+
+                if(q< rivers[x].TilesInRiver.Count - 1)
+                {
+                    world[coords.x, coords.y].AddRiverData(rivers[x].TilesInRiver[q + 1], false);
+
+                }
+                 world[coords.x, coords.y].AddFeatureToTile(OverworldFeature.River);
                 world[coords.x, coords.y].SetRiverPoint(q,rivers[x].RiverLength);
             }
         }
@@ -169,6 +178,19 @@ public class OverworldRiverGenerator : OverworldFeatureGenerator
     }
 }
 
+public class OverworldTileRiverData
+{
+    public List<Vector2Int> RiverInputs=new List<Vector2Int>(), RiverOutputs = new List<Vector2Int>();
+    public void AddInput(Vector2Int val)
+    {
+        RiverInputs.Add(val);
+    }
+
+    public void AddOutput(Vector2Int val)
+    {
+        RiverOutputs.Add(val);
+    }
+}
 
 public class River
 {

@@ -87,7 +87,25 @@ public class DrunkWandererResult
     public Vector2Int BottomCorner;
     public DrunkWandererTile[,] Data;
     public List<DrunkWandererTarget> Targets;
-    Vector2Int startPosition = new Vector2Int();
+
+
+    public void DrawPoints()
+    {
+        Color c = new Color(Random.value, Random.value, Random.value, 1f);
+        Vector3 pos = new Vector3Int();
+        for (int x = 0; x < Height; x++)
+        {
+            for (int y = 0; y < Height; y++)
+            {
+                if (Data[x, y].HasWater)
+                {
+                    pos.x = BottomCorner.x + x;
+                    pos.y=BottomCorner.y + y;
+                    Debug.DrawLine(pos, pos + Vector3.up, c,900);
+                }
+            }
+        }
+    }
 
 
     public void AddAdditionalDrunkWanderer(List<Vector2Int> positions)
@@ -167,7 +185,7 @@ public class DrunkWandererResult
                     {
                         for (int y1 = y - size; y1 < y + size; y1++)
                         {
-                            if (x1 >= 0 && y1 >= 0 && x1 < width - 1 && y1 < height - 1)
+                            if (x1 >= 0 && y1 >= 0 && x1 <= width - 1 && y1 <= height - 1)
                             {
                                 expandedData[x1, y1] = true;
                                 count++;
@@ -183,7 +201,7 @@ public class DrunkWandererResult
             {
                 if (expandedData[x, y])
                 {
-                    Data[x, y].HasWater = true;
+                    Data[x, y].SetHasWater(-1,true);
                 }
             }
         }
@@ -205,10 +223,15 @@ public class DrunkWandererResult
             hasWanderersToUpdate = false;
             for (int x = 0; x < wanderers.Count; x++)
             {
-                if (!wanderers[x].ReachedTarget())
+                pos = wanderers[x].currentPosition;
+                if (Data[pos.x, pos.y].HasWater && Data[pos.x, pos.y].ID!=x)
+                {
+
+                }
+                else if (!wanderers[x].ReachedTarget())
                 {
                     pos = wanderers[x].Update();
-                    Data[pos.x, pos.y].HasWater = true;
+                    Data[pos.x, pos.y].SetHasWater(x, true);
                     hasWanderersToUpdate = true;
                 }
               
@@ -222,6 +245,12 @@ public class DrunkWandererTile
 {
     public Vector2Int OverworldCoords;
     public bool HasWater;
+    public int ID;
+    public void SetHasWater(int index, bool value)
+    {
+        ID = index;
+        HasWater=value;
+    }
 
     public DrunkWandererTile(Vector2Int overworld)
     {

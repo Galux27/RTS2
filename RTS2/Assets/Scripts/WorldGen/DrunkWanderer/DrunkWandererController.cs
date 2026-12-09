@@ -3,6 +3,10 @@ using System.Runtime.InteropServices.WindowsRuntime;
 using Unity.Collections.LowLevel.Unsafe;
 using UnityEngine;
 
+
+//fix neighbouring connections not being made
+
+
 public class DrunkWandererController : MonoBehaviour
 {
     
@@ -66,195 +70,76 @@ public class DrunkWandererController : MonoBehaviour
 
     void GenerateRiverData(Vector2Int overworldStartCorner,Vector2Int cornerAsBatchCoords)
     {
-        Dictionary<Vector2Int, Vector2Int> RiverPoints = new Dictionary<Vector2Int, Vector2Int>();
         int width = DrunkWanderer.Width()/WorldChunkManager.ChunkBatchSize;
         int height = DrunkWanderer.Height()/WorldChunkManager.ChunkBatchSize;
         Vector2Int pos = new Vector2Int();
         Vector2Int halfChunk = new Vector2Int(WorldChunkManager.ChunkBatchSize / 2, WorldChunkManager.ChunkBatchSize / 2);
         List<List<Vector2Int>> Positions = new List<List<Vector2Int>>();
-
+        Vector2Int p1 = new Vector2Int();
+        Vector2Int p2 = new Vector2Int();
+        OverworldTile tile = null;
         for (int x = overworldStartCorner.x; x < overworldStartCorner.x + width; x++) 
         {
             for (int y = overworldStartCorner.y; y < overworldStartCorner.y + height; y++)
             {
                 pos.x = x;
                 pos.y = y;
-                if (!OverworldGenerator.Instance.GetOverworldTile(pos).Features.Contains(OverworldFeature.River))
+                tile = OverworldGenerator.Instance.GetOverworldTile(pos);
+                if (!tile.Features.Contains(OverworldFeature.River))
                 {
                     continue;
                 }
                 else
                 {
-                    RiverPoints.Add(pos, (pos * WorldChunkManager.ChunkBatchSize) + halfChunk + new Vector2Int(Random.Range(-10, 10), Random.Range(-10, 10)));
+                    p2 = (pos * WorldChunkManager.ChunkBatchSize) + halfChunk + new Vector2Int(Random.Range(-10, 10), Random.Range(-10, 10))-cornerAsBatchCoords;
+                    for (int q = 0; q < tile.RiverData.RiverInputs.Count; q++)
+                    {
+                        List<Vector2Int> curPositions = new List<Vector2Int>();
+                        p1 = tile.RiverData.RiverInputs[q];
+                        p1 *= WorldChunkManager.ChunkBatchSize;
+                        p1 += halfChunk;
+                        p1 -= cornerAsBatchCoords;
+                        curPositions.Add(ClampToArea( p1));
+                        curPositions.Add(ClampToArea(p2));
+                        Positions.Add(curPositions);
+
+                    }
+
+                    for (int q = 0; q < tile.RiverData.RiverOutputs.Count; q++)
+                    {
+                        List<Vector2Int> curPositions = new List<Vector2Int>();
+                        p1 = tile.RiverData.RiverOutputs[q];
+                        p1 *= WorldChunkManager.ChunkBatchSize;
+                        p1 += halfChunk;
+                        p1 -= cornerAsBatchCoords;
+
+                        curPositions.Add(ClampToArea(p2));
+                        curPositions.Add(ClampToArea(p1));
+                        Positions.Add(curPositions);
+
+                    }
                 }
                
             }
         }
         Vector2Int pos2 = new Vector2Int();
 
-        foreach(KeyValuePair<Vector2Int,Vector2Int> kvp in RiverPoints)
-        {
-            pos = kvp.Key;
-            Debug.Log("River Gen: Point found " + kvp.Key+"->"+kvp.Value);
-            if (pos.x < OverworldGenerator.Instance.OverworldWidth - 1)
-            {
-                pos2 = pos;
-                pos2.x += 1;
-                if (RiverPoints.ContainsKey(pos) && RiverPoints.ContainsKey(pos2))
-                {
-                    List<Vector2Int> toAdd = new List<Vector2Int>();
-                    toAdd.Add(RiverPoints[pos] - cornerAsBatchCoords); 
-                    toAdd.Add(RiverPoints[pos2] - cornerAsBatchCoords);
-                    Positions.Add(toAdd);
-                }
-            }
-            if (pos.y < OverworldGenerator.Instance.OverworldHeight - 1)
-            {
-                pos2 = pos;
-                pos2.y += 1;
-                if (RiverPoints.ContainsKey(pos) && RiverPoints.ContainsKey(pos2))
-                {
-                    List<Vector2Int> toAdd = new List<Vector2Int>();
-                    toAdd.Add(RiverPoints[pos] - cornerAsBatchCoords);
-                    toAdd.Add(RiverPoints[pos2] - cornerAsBatchCoords);
-                    Positions.Add(toAdd);
-                }
-            }
-
-        }
+       
         int resultWidth = DrunkWanderer.Width();
         int resultHeight = DrunkWanderer.Height();
         DrunkWandererResult result = new DrunkWandererResult(resultWidth, resultHeight, Positions, cornerAsBatchCoords);
 
-        DrunkWandererResult neighbour = GetNeighbourIfExists(Vector2Int.up, overworldStartCorner);
-        Vector2Int drunkStart = new Vector2Int();
-        Vector2Int drunkEnd = new Vector2Int();
-        List<Vector2Int> positions = new List<Vector2Int>();
-        if (neighbour != null)
-        {
-            for(int x = 0; x < resultWidth; x+=WorldChunkManager.ChunkBatchSize)
-            {
-                if (OverworldGenerator.Instance.GetOverworldTile( result.Data[x,resultHeight-1].OverworldCoords).Features.Contains(OverworldFeature.River) 
-                    && OverworldGenerator.Instance.GetOverworldTile(neighbour.Data[x, 0].OverworldCoords).Features.Contains(OverworldFeature.River))
-                {
-                    drunkEnd = RiverPoints[result.Data[x, resultHeight - 1].OverworldCoords];//RiverPoints[neighbour.Data[x, 0].OverworldCoords];
-                    drunkStart = RiverPoints[result.Data[x, resultHeight - 1].OverworldCoords];
-                    drunkEnd.y = resultHeight - 1;
-                    positions.Add(drunkStart);
-                    positions.Add(drunkEnd);
-                    result.AddAdditionalDrunkWanderer(positions);
-                    Debug.Log("Adding additional drunk wanderer: " + drunkEnd + " to " + drunkStart);
-
-                    positions.Clear();
-
-                    drunkEnd = RiverPoints[neighbour.Data[x, 0].OverworldCoords];
-                    drunkStart = RiverPoints[neighbour.Data[x, 0].OverworldCoords];
-                    drunkEnd.y = 0;
-                    positions.Add(drunkStart);
-                    positions.Add(drunkEnd);
-                    neighbour.AddAdditionalDrunkWanderer(positions);
-                    Debug.Log("Adding additional drunk wanderer: " + drunkEnd + " to " + drunkStart);
-
-                    //create an extra drunk wanderer and run it through between the two points in the drunk wanderers
-                }
-            }
-        }
-
-        neighbour = GetNeighbourIfExists(Vector2Int.down, overworldStartCorner);
-        if (neighbour != null)
-        {
-            for (int x = 0; x < resultWidth; x += WorldChunkManager.ChunkBatchSize)
-            {
-                if (OverworldGenerator.Instance.GetOverworldTile(neighbour.Data[x, resultHeight - 1].OverworldCoords).Features.Contains(OverworldFeature.River) 
-                    && OverworldGenerator.Instance.GetOverworldTile(result.Data[x, 0].OverworldCoords).Features.Contains(OverworldFeature.River))
-                {
-                    //create an extra drunk wanderer and run it through between the two points in the drunk wanderers
-                    drunkEnd = RiverPoints[result.Data[x, 0].OverworldCoords];//RiverPoints[neighbour.Data[x, 0].OverworldCoords];
-                    drunkStart = RiverPoints[result.Data[x, 0].OverworldCoords];
-                    drunkEnd.y = 0;
-                    positions.Add(drunkStart);
-                    positions.Add(drunkEnd);
-                    result.AddAdditionalDrunkWanderer(positions);
-                    //add something to refresh existing chunk
-                    positions.Clear();
-                    Debug.Log("Adding additional drunk wanderer: " +drunkEnd+" to "+drunkStart);
-
-                    drunkEnd = RiverPoints[neighbour.Data[x, resultHeight - 1].OverworldCoords];
-                    drunkStart = RiverPoints[neighbour.Data[x, resultHeight - 1].OverworldCoords];
-                    drunkEnd.y = resultHeight - 1;
-                    positions.Add(drunkStart);
-                    positions.Add(drunkEnd);
-                    neighbour.AddAdditionalDrunkWanderer(positions);
-                    Debug.Log("Adding additional drunk wanderer: " + drunkEnd + " to " + drunkStart);
-
-                }
-            }
-        }
-
-        neighbour = GetNeighbourIfExists(Vector2Int.right, overworldStartCorner);
-        if (neighbour != null)
-        {
-            for (int y = 0; y < resultHeight; y += WorldChunkManager.ChunkBatchSize)
-            {
-                if (OverworldGenerator.Instance.GetOverworldTile(neighbour.Data[0, y].OverworldCoords).Features.Contains(OverworldFeature.River)
-                    && OverworldGenerator.Instance.GetOverworldTile(result.Data[resultWidth-1, y].OverworldCoords).Features.Contains(OverworldFeature.River))
-                {
-                    //create an extra drunk wanderer and run it through between the two points in the drunk wanderers
-                    drunkEnd = RiverPoints[result.Data[ resultWidth - 1,y].OverworldCoords];//RiverPoints[neighbour.Data[x, 0].OverworldCoords];
-                    drunkStart = RiverPoints[result.Data[resultWidth - 1,y].OverworldCoords];
-                    drunkEnd.x = resultWidth-1;
-                    positions.Add(drunkStart);
-                    positions.Add(drunkEnd);
-                    result.AddAdditionalDrunkWanderer(positions);
-                    Debug.Log("Adding additional drunk wanderer: " + drunkEnd + " to " + drunkStart);
-
-                    positions.Clear();
-
-                    drunkEnd = RiverPoints[neighbour.Data[ 0,y].OverworldCoords];
-                    drunkStart = RiverPoints[neighbour.Data[ 0,y].OverworldCoords];
-                    drunkEnd.x = 0;
-                    positions.Add(drunkStart);
-                    positions.Add(drunkEnd);
-                    neighbour.AddAdditionalDrunkWanderer(positions);
-                    Debug.Log("Adding additional drunk wanderer: " + drunkEnd + " to " + drunkStart);
-
-                }
-            }
-        }
-
-        neighbour = GetNeighbourIfExists(Vector2Int.left, overworldStartCorner);
-        if (neighbour != null)
-        {
-            for (int y = 0; y < resultHeight; y += WorldChunkManager.ChunkBatchSize)
-            {
-                if (OverworldGenerator.Instance.GetOverworldTile(result.Data[0, y].OverworldCoords).Features.Contains(OverworldFeature.River)
-                    && OverworldGenerator.Instance.GetOverworldTile(neighbour.Data[resultWidth - 1, y].OverworldCoords).Features.Contains(OverworldFeature.River))
-                {
-                    //create an extra drunk wanderer and run it through between the two points in the drunk wanderers
-                    drunkEnd = RiverPoints[neighbour.Data[resultWidth - 1, y].OverworldCoords];//RiverPoints[neighbour.Data[x, 0].OverworldCoords];
-                    drunkStart = RiverPoints[neighbour.Data[resultWidth - 1, y].OverworldCoords];
-                    drunkEnd.x = resultWidth - 1;
-                    positions.Add(drunkStart);
-                    positions.Add(drunkEnd);
-                    neighbour.AddAdditionalDrunkWanderer(positions);
-                    Debug.Log("Adding additional drunk wanderer: " + drunkEnd + " to " + drunkStart);
-
-                    positions.Clear();
-
-                    drunkEnd = RiverPoints[result.Data[0, y].OverworldCoords];
-                    drunkStart = RiverPoints[result.Data[0, y].OverworldCoords];
-                    drunkEnd.x = 0;
-                    positions.Add(drunkStart);
-                    positions.Add(drunkEnd);
-                    result.AddAdditionalDrunkWanderer(positions);
-                    Debug.Log("Adding additional drunk wanderer: " + drunkEnd + " to " + drunkStart);
-                }
-            }
-        }
+        DrunkWandererResult neighbour = GetNeighbourIfExists(Vector2Int.up, overworldStartCorner);      
+        result.DrawPoints();
         RiverData.Add(overworldStartCorner, result);
     }
 
-    
+    Vector2Int ClampToArea(Vector2Int val)
+    {
+        val.x = Mathf.Clamp(val.x, 0, DrunkWanderer.Width()-1);
+        val.y = Mathf.Clamp(val.y, 0, DrunkWanderer.Height()-1);
+        return val;
+    }
 
     DrunkWandererResult GetNeighbourIfExists(Vector2Int direction,Vector2Int coords)
     {

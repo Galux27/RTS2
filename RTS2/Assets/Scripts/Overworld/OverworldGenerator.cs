@@ -378,6 +378,8 @@ public class OverworldTile: ISerialize
     public string Settlement = "";
     public OverworldSettlementDetails SettlementDetails;
 
+    public OverworldTileRiverData RiverData;
+
     public OverworldTile(int x,int y,float elevation=0)
     {
         X = x;
@@ -435,6 +437,22 @@ public class OverworldTile: ISerialize
         if (!Features.Contains(feature))
         {
             Features.Add(feature);
+        }
+    }
+
+    public void AddRiverData(Vector2Int val,bool isInput)
+    {
+        if (RiverData == null)
+        {
+            RiverData = new OverworldTileRiverData();
+        }
+        if (isInput)
+        {
+            RiverData.AddInput(val);
+        }
+        else
+        {
+            RiverData.AddOutput(val);
         }
     }
 
