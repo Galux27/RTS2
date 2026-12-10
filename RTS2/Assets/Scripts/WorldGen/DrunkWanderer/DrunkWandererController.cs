@@ -285,7 +285,7 @@ public class DrunkWandererController : MonoBehaviour
         int resultWidth = DrunkWanderer.Width();
         int resultHeight = DrunkWanderer.Height();
         DrunkWandererResult result = new DrunkWandererResult(resultWidth, resultHeight, Positions, cornerAsBatchCoords);
-
+        result.DrawPoints();
         RiverData.Add(overworldStartCorner, result);
     }
 

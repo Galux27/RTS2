@@ -129,9 +129,9 @@ public class DrunkWandererResult
         {
             curCoords = newCoords[q];
             size = FeatureRiver.CalculateRiverWidth(OverworldGenerator.Instance.GetOverworldTile(Data[curCoords.x, curCoords.y].OverworldCoords).RiverPoint);
-            for (int x1 = curCoords.x - size; x1 < curCoords.x + size; x1++)
+            for (int x1 = curCoords.x - size/2; x1 < curCoords.x + size/2; x1++)
             {
-                for (int y1 = curCoords.y - size; y1 < curCoords.y + size; y1++)
+                for (int y1 = curCoords.y - size/2; y1 < curCoords.y + size/2; y1++)
                 {
                     if (x1 >= 0 && y1 >= 0 && x1 < width - 1 && y1 < height - 1)
                     {
@@ -180,7 +180,7 @@ public class DrunkWandererResult
             {
                 if (Data[x, y].HasWater)
                 {
-                    size = FeatureRiver.CalculateRiverWidth(OverworldGenerator.Instance.GetOverworldTile(Data[x, y].OverworldCoords).RiverPoint);
+                    size = FeatureRiver.CalculateRiverWidth(OverworldGenerator.Instance.GetOverworldTile(Data[x, y].OverworldCoords).RiverPoint)/2;
                     for (int x1 = x - size; x1 < x + size; x1++)
                     {
                         for (int y1 = y - size; y1 < y + size; y1++)
