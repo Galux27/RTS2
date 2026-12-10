@@ -23,7 +23,7 @@ public class DrunkWandererController : MonoBehaviour
         }
     }
 
-    Dictionary<Vector2Int, DrunkWandererResult> RiverData = new Dictionary<Vector2Int, DrunkWandererResult>();
+    Dictionary<Vector2Int, DrunkWandererResult> RiverData = new Dictionary<Vector2Int, DrunkWandererResult>(),CoastlineData=new Dictionary<Vector2Int, DrunkWandererResult>();
 
     public Vector2Int ConvertWorldCoordsToDrunkCoords(Vector2Int position)
     {
@@ -43,6 +43,23 @@ public class DrunkWandererController : MonoBehaviour
     int RoundToMultiple(int value, int roundTo)
     {
         return (value / roundTo) * roundTo;
+    }
+
+    public DrunkWandererResult GetCoastlineData(WorldChunkBatch batch)
+    {
+        Vector2Int overworldCoords = batch.OverworldCoords;
+        Vector2Int batchChunkIsIn = ConvertWorldCoordsToDrunkCoords(batch.coords);
+        //work out the overworld coords of the start point of the drunk wander dataset
+        Vector2Int overworldCoordsOfBatchStart = new Vector2Int(batchChunkIsIn.x / WorldChunkManager.ChunkBatchSize, batchChunkIsIn.y / WorldChunkManager.ChunkBatchSize);
+        Debug.Log("Coast Gen: looking for river at " + overworldCoords + " from " + batch.coords + " is in " + batchChunkIsIn + " overworld coords of corner " + overworldCoordsOfBatchStart);
+        //Create data for the rivers of the overworld tiles that it covers
+        //call the drunk wander generate method
+        if (!CoastlineData.ContainsKey(overworldCoordsOfBatchStart))
+        {
+            GenerateCoastlineData(overworldCoordsOfBatchStart, batchChunkIsIn);
+        }
+
+        return CoastlineData[overworldCoordsOfBatchStart];
     }
 
     public DrunkWandererResult GetRiverData(WorldChunkBatch batch)
@@ -66,7 +83,138 @@ public class DrunkWandererController : MonoBehaviour
 
     }
 
-  
+    void GenerateCoastlineData(Vector2Int overworldStartCorner, Vector2Int cornerAsBatchCoords)
+    {
+        int width = DrunkWanderer.Width() / WorldChunkManager.ChunkBatchSize;
+        int height = DrunkWanderer.Height() / WorldChunkManager.ChunkBatchSize;
+        Vector2Int pos = new Vector2Int();
+        Vector2Int halfChunk = new Vector2Int(WorldChunkManager.ChunkBatchSize / 2, WorldChunkManager.ChunkBatchSize / 2);
+        List<List<Vector2Int>> Positions = new List<List<Vector2Int>>();
+        Vector2Int p1 = new Vector2Int();
+        Vector2Int p2 = new Vector2Int();
+        OverworldTile tile = null;
+        List<OverworldTile> TileNeighbours = new List<OverworldTile>();
+        int neighbours = 0;
+        for (int x = overworldStartCorner.x; x < overworldStartCorner.x + width; x++)
+        {
+            for (int y = overworldStartCorner.y; y < overworldStartCorner.y + height; y++)
+            {
+                p2.x = x;
+                p2.y = y;
+                pos.x = x - overworldStartCorner.x ;
+                pos.y = y - overworldStartCorner.y;
+                tile = OverworldGenerator.Instance.GetOverworldTile(p2);
+                p1.x = tile.X;
+                p1.y = tile.Y;
+                if (!tile.Features.Contains(OverworldFeature.LargeWaterBody))
+                {
+                    continue;
+                }
+                else
+                {
+                    TileNeighbours = OverworldGenerator.Instance.GetNeighbours(p1);
+                    p2 = (p2 * WorldChunkManager.ChunkBatchSize) - cornerAsBatchCoords;
+
+                    for (int q = 0; q < TileNeighbours.Count; q++)
+                    {
+                        if (TileNeighbours[q].Features.Contains(OverworldFeature.LargeWaterBody))
+                        {
+                            continue;
+                        }
+
+                        List<Vector2Int> curPositions = new List<Vector2Int>();
+                        if (TileNeighbours[q].X < tile.X)
+                        {
+                            int x1 = 0;
+                            for (int y1 = 0; y1 < WorldChunkManager.ChunkBatchSize; y1++)
+                            {
+                                x1 += Random.Range(-1, 1);
+                                x1 = (int)Mathf.Clamp(x1, 0, 5);
+                                curPositions.Add(new Vector2Int(x1, y1) + p2);
+                            }
+
+                        }
+                        else if (TileNeighbours[q].X > tile.X)
+                        {
+                            int x1 = 0;
+                            for (int y1 = 0; y1 < WorldChunkManager.ChunkBatchSize; y1++)
+                            {
+                                x1 += Random.Range(-1, 1);
+                                x1 = (int)Mathf.Clamp(x1, 0, 5);
+                                curPositions.Add(new Vector2Int(WorldChunkManager.ChunkBatchSize - x1 - 1, y1) + p2);
+                            }
+                        }
+                        else if (TileNeighbours[q].Y < tile.Y)
+                        {
+                            int x1 = 0;
+                            for (int y1 = 0; y1 < WorldChunkManager.ChunkBatchSize; y1++)
+                            {
+                                x1 += Random.Range(-1, 1);
+                                x1 = (int)Mathf.Clamp(x1, 0, 5);
+                                curPositions.Add(new Vector2Int(y1, x1) + p2);
+                            }
+                        }
+                        else if (TileNeighbours[q].Y > tile.Y)
+                        {
+                            int x1 = 0;
+                            for (int y1 = 0; y1 < WorldChunkManager.ChunkBatchSize; y1++)
+                            {
+                                x1 += Random.Range(-1, 1);
+                                x1 = (int)Mathf.Clamp(x1, 0, 5);
+                                curPositions.Add(new Vector2Int(y1, WorldChunkManager.ChunkBatchSize - x1 - 1) + p2);
+                            }
+                        }
+                        neighbours += curPositions.Count;
+                        if (curPositions.Count > 0)
+                        {
+                            Debug.Log("Coast Gen: adding position " + curPositions[0]);
+                        }
+                        Positions.Add(curPositions);
+
+                    }
+                    /* p2 = (pos * WorldChunkManager.ChunkBatchSize) + halfChunk + new Vector2Int(Random.Range(-10, 10), Random.Range(-10, 10)) - cornerAsBatchCoords;
+                     for (int q = 0; q < tile.RiverData.RiverInputs.Count; q++)
+                     {
+                         List<Vector2Int> curPositions = new List<Vector2Int>();
+                         p1 = tile.RiverData.RiverInputs[q];
+                         p1 *= WorldChunkManager.ChunkBatchSize;
+                         p1 += halfChunk;
+                         p1 -= cornerAsBatchCoords;
+                         curPositions.Add(ClampToArea(p1));
+                         curPositions.Add(ClampToArea(p2));
+                         Positions.Add(curPositions);
+
+                     }
+
+                     for (int q = 0; q < tile.RiverData.RiverOutputs.Count; q++)
+                     {
+                         List<Vector2Int> curPositions = new List<Vector2Int>();
+                         p1 = tile.RiverData.RiverOutputs[q];
+                         p1 *= WorldChunkManager.ChunkBatchSize;
+                         p1 += halfChunk;
+                         p1 -= cornerAsBatchCoords;
+
+                         curPositions.Add(ClampToArea(p2));
+                         curPositions.Add(ClampToArea(p1));
+                         Positions.Add(curPositions);
+
+                     }*/
+                }
+
+            }
+        }
+        //todo add code to add river points to world chunk batch so it can be used in city generation to not spawn over it
+        Debug.Log("Coast Gen: generating wanderer at " + cornerAsBatchCoords + " count " + Positions.Count+","+neighbours);
+        Vector2Int pos2 = new Vector2Int();
+
+
+        int resultWidth = DrunkWanderer.Width();
+        int resultHeight = DrunkWanderer.Height();
+        CoastlineDrunkWandererResult result = new CoastlineDrunkWandererResult(resultWidth, resultHeight, Positions, cornerAsBatchCoords);
+        result.DrawPoints();
+
+        CoastlineData.Add(overworldStartCorner, result);
+    }
 
     void GenerateRiverData(Vector2Int overworldStartCorner,Vector2Int cornerAsBatchCoords)
     {
@@ -102,7 +250,10 @@ public class DrunkWandererController : MonoBehaviour
                         curPositions.Add(ClampToArea( p1));
                         curPositions.Add(ClampToArea(p2));
                         Positions.Add(curPositions);
-
+                        if (curPositions.Count > 0)
+                        {
+                            Debug.Log("Coast Gen: adding riv position " + curPositions[0]);
+                        }
                     }
 
                     for (int q = 0; q < tile.RiverData.RiverOutputs.Count; q++)
@@ -115,6 +266,10 @@ public class DrunkWandererController : MonoBehaviour
 
                         curPositions.Add(ClampToArea(p2));
                         curPositions.Add(ClampToArea(p1));
+                        if (curPositions.Count > 0)
+                        {
+                            Debug.Log("Coast Gen: adding riv position " + curPositions[0]);
+                        }
                         Positions.Add(curPositions);
 
                     }
@@ -122,6 +277,8 @@ public class DrunkWandererController : MonoBehaviour
                
             }
         }
+        //todo add code to add river points to world chunk batch so it can be used in city generation to not spawn over it
+        
         Vector2Int pos2 = new Vector2Int();
 
        
@@ -129,8 +286,6 @@ public class DrunkWandererController : MonoBehaviour
         int resultHeight = DrunkWanderer.Height();
         DrunkWandererResult result = new DrunkWandererResult(resultWidth, resultHeight, Positions, cornerAsBatchCoords);
 
-        DrunkWandererResult neighbour = GetNeighbourIfExists(Vector2Int.up, overworldStartCorner);      
-        result.DrawPoints();
         RiverData.Add(overworldStartCorner, result);
     }
 

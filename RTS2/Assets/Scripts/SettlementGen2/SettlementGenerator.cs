@@ -197,6 +197,10 @@ public  static class SettlementGenerator
 
     static void GenerateInitialHighways(Settlement_Settings settings)
     {
+        if (!HasGotEdges(settings))
+        {
+            return;
+        }
         Vector2 startPos = GetEdge(settings);
         Vector2 dir = settings.Center - startPos;
 
@@ -841,6 +845,16 @@ public  static class SettlementGenerator
 
         }
         Debug.Log("Edge tiles " + EdgeTiles.Count);
+    }
+
+    static bool HasGotEdges(Settlement_Settings settings)
+    {
+        if (!HasEdges)
+        {
+            GetEdges();
+            HasEdges = true;
+        }
+        return EdgeTiles.Count > 0;
     }
 
     static Vector2 GetEdge(Settlement_Settings settings)

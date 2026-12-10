@@ -26,6 +26,8 @@ public class MapGenerator : MonoBehaviour
         OverworldConverters.Add(OverworldFeature.MinorRoad, new Road(OverworldFeature.MinorRoad, "MinorRoad", 7));
         OverworldConverters.Add(OverworldFeature.MajorRoad, new Road(OverworldFeature.MajorRoad,"MajorRoad",31));
         OverworldConverters.Add(OverworldFeature.River, new FeatureRiver(OverworldFeature.River, "River", 5));
+        OverworldConverters.Add(OverworldFeature.LargeWaterBody, new LargeWaterBody(OverworldFeature.LargeWaterBody, "LargeWaterBody", 5));
+
         OverworldConverters.Add(OverworldFeature.Settlement, new SettlementMK2());
 
     }
@@ -49,7 +51,7 @@ public class MapGenerator : MonoBehaviour
                 OverworldConverters[overworldTile.Features[x]].GenerateFeature(toGenerateIn);
             }
         }
-        if (!overworldTile.Features.Contains(OverworldFeature.LargeWaterBody))
+       // if (!overworldTile.Features.Contains(OverworldFeature.LargeWaterBody))
         {
             
 
@@ -67,13 +69,13 @@ public class MapGenerator : MonoBehaviour
 
             }
         }
-        else
+      /*else
         {
             toGenerateIn.ApplyOverworldHeight(overworldTile.Elevation);
             toGenerateIn.GenerateWorldTileBlends();
             toGenerateIn.ApplyOverworldHeight(0);
 
-        }
+        }*/
         toGenerateIn.GenerateRoadBlends(RoadType.Alley);
 
         toGenerateIn.GenerateRoadBlends(RoadType.Backroad);

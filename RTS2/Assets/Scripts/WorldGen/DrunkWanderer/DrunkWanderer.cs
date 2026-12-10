@@ -165,7 +165,7 @@ public class DrunkWandererResult
 
 
     List<DrunkWandererInstance> wanderers = new List<DrunkWandererInstance>();
-    public void ExpandData()
+    public virtual void ExpandData()
     {
         int width = DrunkWanderer.Width();
         int height = DrunkWanderer.Height();
@@ -241,6 +241,60 @@ public class DrunkWandererResult
         ExpandData();
     }
 }
+
+public class CoastlineDrunkWandererResult:DrunkWandererResult
+{
+
+    public CoastlineDrunkWandererResult(int width, int height, List<List<Vector2Int>> TargetPositions, Vector2Int bottomCorner):base(width,height,TargetPositions,bottomCorner)
+    {
+       
+    }
+
+    public override void ExpandData()
+    {
+        int width = DrunkWanderer.Width();
+        int height = DrunkWanderer.Height();
+        int dataWidth = Data.GetLength(0);
+        int dataHeight = Data.GetLength(1);
+        bool[,] expandedData = new bool[width, height];
+        int count = 0;
+        int size = 0;
+        for (int x = 0; x < dataWidth; x++)
+        {
+            for (int y = 0; y < dataHeight; y++)
+            {
+                if (Data[x, y].HasWater)
+                {
+                    size = 3;
+                    for (int x1 = x - size; x1 < x + size; x1++)
+                    {
+                        for (int y1 = y - size; y1 < y + size; y1++)
+                        {
+                            if (x1 >= 0 && y1 >= 0 && x1 <= width - 1 && y1 <= height - 1)
+                            {
+                                expandedData[x1, y1] = true;
+                                count++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        for (int x = 0; x < dataWidth; x++)
+        {
+            for (int y = 0; y < dataHeight; y++)
+            {
+                if (expandedData[x, y])
+                {
+                    Data[x, y].SetHasWater(-1, true);
+                }
+            }
+        }
+        Debug.Log("Coast Gen: Points expanded " + count);
+
+    }
+}
+
 public class DrunkWandererTile
 {
     public Vector2Int OverworldCoords;

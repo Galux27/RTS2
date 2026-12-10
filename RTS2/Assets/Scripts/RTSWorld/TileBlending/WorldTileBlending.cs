@@ -24,10 +24,10 @@ public static class WorldTileBlending
                 batch.AddWorldBlend(new WorldTileBlend(GetDirectionBetweenOverworldTiles(neighbours[x], myTile), WorldTileBlendType.LandToMountain));
             }
 
-            if ( myTile.Features.Contains(OverworldFeature.LargeWaterBody) && neighbours[x].Features.Contains(OverworldFeature.LargeWaterBody) ==false)
-            {
-                batch.AddWorldBlend(new WorldTileBlend(GetDirectionBetweenOverworldTiles(neighbours[x], myTile), WorldTileBlendType.LandToWater));
-            }
+          //  if ( myTile.Features.Contains(OverworldFeature.LargeWaterBody) && neighbours[x].Features.Contains(OverworldFeature.LargeWaterBody) ==false)
+          //  {
+          //      batch.AddWorldBlend(new WorldTileBlend(GetDirectionBetweenOverworldTiles(neighbours[x], myTile), WorldTileBlendType.LandToWater));
+          //  }
         }
 
        for(int x = 0; x < batch.BlendList.Count; x++)
