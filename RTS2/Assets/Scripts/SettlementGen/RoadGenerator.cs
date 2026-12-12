@@ -336,7 +336,6 @@ public static class RoadGenerator
                 }
                 if (canPlace)
                 {
-                    Debug.Log("Road Edge: creating road prop at " + globalCoords + "," + details.Props[x].ObjectKey+" floor " + currentTile.tileType);
                     ConstructableObjectManager.Instance.CreateObject_Generator(globalCoords, new Vector3(globalCoords.x, globalCoords.y), details.Props[x].ObjectKey);
                     LastPositionForObjects[details.Props[x].ObjectKey] = globalCoords;
                     updatedTilesCount++;

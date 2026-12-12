@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.Text.RegularExpressions;
 using Unity.Collections.LowLevel.Unsafe;
 using UnityEngine;
 
@@ -60,6 +61,22 @@ public class DrunkWandererController : MonoBehaviour
         }
 
         return CoastlineData[overworldCoordsOfBatchStart];
+    }
+
+    public DrunkWandererResult GetRiverData(Vector2Int OverworldCoords,Vector2Int batchCoords)
+    {
+        Vector2Int overworldCoords = OverworldCoords;
+        Vector2Int batchChunkIsIn = ConvertWorldCoordsToDrunkCoords(batchCoords);
+        //work out the overworld coords of the start point of the drunk wander dataset
+        Vector2Int overworldCoordsOfBatchStart = new Vector2Int(batchChunkIsIn.x / WorldChunkManager.ChunkBatchSize, batchChunkIsIn.y / WorldChunkManager.ChunkBatchSize);
+        //Create data for the rivers of the overworld tiles that it covers
+        //call the drunk wander generate method
+        if (!RiverData.ContainsKey(overworldCoordsOfBatchStart))
+        {
+            GenerateRiverData(overworldCoordsOfBatchStart, batchChunkIsIn);
+        }
+
+        return RiverData[overworldCoordsOfBatchStart];
     }
 
     public DrunkWandererResult GetRiverData(WorldChunkBatch batch)
@@ -285,7 +302,6 @@ public class DrunkWandererController : MonoBehaviour
         int resultWidth = DrunkWanderer.Width();
         int resultHeight = DrunkWanderer.Height();
         DrunkWandererResult result = new DrunkWandererResult(resultWidth, resultHeight, Positions, cornerAsBatchCoords);
-        result.DrawPoints();
         RiverData.Add(overworldStartCorner, result);
     }
 

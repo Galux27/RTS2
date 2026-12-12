@@ -16,8 +16,9 @@ public  static class SettlementGenerator
         CurrentlyGenerating = settlement;
         CurrentlyGeneratingSettings = settings;
         CurrentlyGeneratingBottomLeft = CurrentlyGeneratingSettings.Center - (SettlementGenerator.CurrentlyGeneratingSettings.Size / 2f);
-        settlement.SetRiver(RiverGenerator.GenerateRiver(settings));
         settlement.SetCornerPoints(settings);
+        settlement.SetRiver(RiverGenerator.GenerateRiver(settings,settlement));
+
         validRoads.Clear();
         workingCopy.Clear();
         highways.Clear();
@@ -153,7 +154,7 @@ public  static class SettlementGenerator
 
                     for (int x = 0; x < settlement.areas[q, r].alley.Count; x++)
                     {
-                        Debug.DrawLine(settlement.areas[q, r].alley[x].StartPos, settlement.areas[q, r].alley[x].EndPos, Color.blue, duration);
+                        Debug.DrawLine(settlement.areas[q, r].alley[x].StartPos, settlement.areas[q, r].alley[x].EndPos, Color.green, duration);
                     
                         //if(settlement.areas[q, r].roads[x].IsValidForAreaStart(settlement))
                         //{
@@ -174,7 +175,7 @@ public  static class SettlementGenerator
 
                     for (int x = 0; x < settlement.areas[q, r].highways.Count; x++)
                     {
-                        Debug.DrawLine(settlement.areas[q, r].highways[x].StartPos, settlement.areas[q, r].highways[x].EndPos, Color.blue, duration);
+                        Debug.DrawLine(settlement.areas[q, r].highways[x].StartPos, settlement.areas[q, r].highways[x].EndPos, Color.red, duration);
                         //if (settlement.areas[q, r].highways[x].IsValidForAreaStart(settlement))
                         //{
                         //    Debug.DrawLine(settlement.areas[q, r].highways[x].StartPos, settlement.areas[q, r].highways[x].StartPos + offset, Color.white, duration);
@@ -185,13 +186,13 @@ public  static class SettlementGenerator
                 }
             }
 
-            for (int x = 0; x < settlement.River.RiverSections.Count; x++)
-            {
-                Debug.DrawLine(settlement.River.RiverSections[x].StartPos, settlement.River.RiverSections[x].EndPos, Color.blue, duration);
-                Debug.DrawLine(settlement.River.RiverSections[x].PosSideStart, settlement.River.RiverSections[x].PosSideEnd, Color.blue, duration);
-                Debug.DrawLine(settlement.River.RiverSections[x].NegSideStart, settlement.River.RiverSections[x].NegSideEnd, Color.blue, duration);
+            //for (int x = 0; x < settlement.River.RiverSections.Count; x++)
+            //{
+            //    Debug.DrawLine(settlement.River.RiverSections[x].StartPos, settlement.River.RiverSections[x].EndPos, Color.blue, duration);
+            //    Debug.DrawLine(settlement.River.RiverSections[x].PosSideStart, settlement.River.RiverSections[x].PosSideEnd, Color.blue, duration);
+            //    Debug.DrawLine(settlement.River.RiverSections[x].NegSideStart, settlement.River.RiverSections[x].NegSideEnd, Color.blue, duration);
 
-            }
+            //}
         }
     }
 
@@ -496,7 +497,7 @@ public  static class SettlementGenerator
        if(RiverGenerator.CheckForIntersection(original.StartPos,original.endPos,CurrentlyGenerating.River.RiverSections,out RiverIntersect))
         {
             foundEnd = true;
-            newEndPoint = RiverIntersect;
+            newEndPoint = original.StartPos;
             add = false;
         }
         if (!add)
@@ -961,6 +962,7 @@ public class GeneratedSettlement
             case Settlement_RoadType.Dirt:
                 break;
             case Settlement_RoadType.Alley:
+                Debug.Log("Alley: adding alley at " + road.StartPos + " to " + road.endPos);
                 alleys.Add(road);
                 break;
             default:

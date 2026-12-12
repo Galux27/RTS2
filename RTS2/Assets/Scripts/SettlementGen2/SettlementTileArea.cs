@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 
 
@@ -54,6 +55,10 @@ public class SettlementTileArea
         }
 
         Sections = FilterIntersectingBuildingSections(Sections);
+       // if (settlement.River != null)
+       // {
+            //Sections = FilterIntersectingWithRivers(settlement, Sections);
+       // }
         SettlementBuildingMoniter BuildingMoniter = new SettlementBuildingMoniter(SettlementBuildingTypeManager.Instance.GetRandomData());
         List<TileAreaRoad> RoadsCreatedInTileAreas = new List<TileAreaRoad>();
         for(int q = 0; q < Sections.Count; q++)
@@ -73,7 +78,11 @@ public class SettlementTileArea
                         SetTileArea(x, y, Sections[q].ID);
                     }
                 }
-                Sections[q].GenerateBuildingAreas(ref BuildingMoniter,ref RoadsCreatedInTileAreas);
+                
+                Sections[q].GenerateBuildingAreas(ref BuildingMoniter,ref RoadsCreatedInTileAreas,settlement);
+                //Add something to draw the sections to see if they're the correct sections for river checks
+                //get rid of the checks just added that didn't work and tanked performance
+
                 for(int i = 0; i < Sections[q].BuildingAreas.Count; i++)
                 {
                     for(int x = Sections[q].BuildingAreas[i].Low.x;x< Sections[q].BuildingAreas[i].High.x; x++)
@@ -101,8 +110,7 @@ public class SettlementTileArea
     }
 
 
-   
-
+  
     List<SettlementTileAreaSection> FilterIntersectingBuildingSections(List<SettlementTileAreaSection> areas)
     {
         List<SettlementTileAreaSection> retVal = new List<SettlementTileAreaSection>();
@@ -351,23 +359,72 @@ public class SettlementTileAreaSection
             BuildingAreas[x].ApplyWorldOffsetToArea(bottomCorner);
         }
     }
+    /// <summary>
+    /// Checks for a line intersecting any rivers in a given settlement
+    /// </summary>
+    /// <param name="settlement"></param>
+    /// <param name="Low"></param>
+    /// <param name="High"></param>
+    /// <param name="offset">Whether to offset given values by the settlements bottom left point</param>
+    /// <returns></returns>
+    public bool IsIntersectingRiverSegment(GeneratedSettlement settlement,Vector2Int Low,Vector2Int High,bool offset=true)
+    {
+        Vector2 intersection=new Vector2();
+        if (offset)
+        {
+            Low = Vector2Int.RoundToInt(settlement.Corners[0] + Low);
+            High = Vector2Int.RoundToInt(settlement.Corners[0] + High);
+        }
+        Debug.Log("Settlement River: intersect test for "+ Low+" to " +High);
+        for (int x = 0; x < settlement.River.RiverSections.Count; x++)
+        {
+            if (settlement.River.RiverSections[x].RiverBoxIntersection(Low
+               , High)|| settlement.River.RiverSections[x].DoesLineIntersectRiverSection(Low,High,out intersection))
+            {
+                //DebugDrawArea(Low,High,Color.cyan, 999f, Vector2Int.RoundToInt(settlement.Corners[0]));
+
+                return true;
+            }
+        }
+      //  DebugDrawArea(Low, High, Color.magenta, 999f, Vector2Int.RoundToInt(settlement.Corners[0]));
+
+        return false;
+    }
 
     public bool IsIntersectingSegment(SettlementTileAreaSection area)
     {
         return LineUtil.SquareIntersection(Low, High, area.Low, area.High);
     }
-    public void DebugDrawArea()
-    {
-     
-        Vector3 low = new Vector3(Low.x, Low.y);
-        Vector3 high = new Vector3(High.x, High.y);
 
-        Vector3 c1 = new Vector3(Low.x, High.y);
-        Vector3 c2 = new Vector3(High.x, Low.y);
-        Debug.DrawLine(low , c1, DebugColour);
-        Debug.DrawLine( c1,high, DebugColour);
-        Debug.DrawLine( high,c2, DebugColour);
-        Debug.DrawLine(c2, low, DebugColour);
+    public void DebugDrawArea(Vector2Int Low,Vector2Int High,Color c, float length = .1f, Vector2Int offset = default)
+    {
+
+        Vector3 low = new Vector3(offset.x + Low.x, offset.y + Low.y);
+        Vector3 high = new Vector3(offset.x + High.x, offset.y + High.y);
+
+        Vector3 c1 = new Vector3(offset.x + Low.x, offset.y + High.y);
+        Vector3 c2 = new Vector3(offset.x + High.x, offset.y + Low.y);
+        Debug.Log("Settlement River: debug draw " + low + " to " + c1 + " to " + high + " c2 " + c2);
+        Debug.DrawLine(low, c1, c, length);
+        Debug.DrawLine(c1, high, c, length);
+        Debug.DrawLine(high, c2, c, length);
+        Debug.DrawLine(c2, low, c, length);
+
+    }
+
+    public void DebugDrawArea( Color c,float length=.1f,Vector2Int offset=default)
+    {
+      
+        Vector3 low = new Vector3(offset.x+Low.x, offset.y + Low.y);
+        Vector3 high = new Vector3(offset.x + High.x, offset.y + High.y);
+
+        Vector3 c1 = new Vector3(offset.x + Low.x, offset.y + High.y);
+        Vector3 c2 = new Vector3(offset.x + High.x, offset.y + Low.y);
+        Debug.Log("Settlement River: debug draw " + low + " to " + c1+" to "+high +" c2 "+c2);
+        Debug.DrawLine(low , c1, c,length);
+        Debug.DrawLine( c1,high, c, length);
+        Debug.DrawLine( high,c2, c, length);
+        Debug.DrawLine(c2, low, c, length);
 
     }
     public SettlementTileAreaSection(Vector2Int start,int id,Settlement_Road roadBuiltFrom)
@@ -552,32 +609,32 @@ public class SettlementTileAreaSection
 
 
         return retVal;
-    } 
+    }
 
 
-    void GenerateAlleyway(ref SettlementBuildingMoniter buildingData, ref List<TileAreaRoad> roads, Vector2Int currentPosition)
+    TileAreaRoad GenerateAlleyway(ref SettlementBuildingMoniter buildingData, ref List<TileAreaRoad> roads, Vector2Int currentPosition)
     {
         Vector2Int startPos = currentPosition;
         Vector2Int endPosition = new Vector2Int(startPos.x, High.y);
         Vector2Int intersection = endPosition;
-        while (startPos.y < endPosition.y)
+       // while (startPos.y < endPosition.y)
         {
             BuildingTileArea area = GetAreaIIntersect(startPos, endPosition,out intersection);
             if (area == null)
             {
-                roads.Add(new TileAreaRoad(startPos, endPosition, RoadType.Alley));
-                startPos = endPosition;
+              
+                    return (new TileAreaRoad(startPos, endPosition, RoadType.Alley));
+               
+                    startPos = endPosition;
 
+                
             }
-            else
-            {
-
-            }
+            
         }
-
+        return null;
     }
 
-    public void GenerateBuildingAreas(ref SettlementBuildingMoniter buildingData,ref List<TileAreaRoad> roadsCreated)
+    public void GenerateBuildingAreas(ref SettlementBuildingMoniter buildingData,ref List<TileAreaRoad> roadsCreated,GeneratedSettlement settlement)
     {
         int areaWidth = High.x - Low.x;
         int areaHeight = High.y - Low.y;
@@ -607,14 +664,37 @@ public class SettlementTileAreaSection
                 building = buildingData.GetBuilding(startPos, localSize);
                 if (building != null)
                 {
-                    localSize.x = UnityEngine.Random.Range(building.Building.MinWidth, building.Building.MaxWidth);
-                    localSize.y = UnityEngine.Random.Range(building.Building.MinHeight, building.Building.MaxHeight);
-                    horizontalEdge = Mathf.Max(horizontalEdge,startPos.x+ localSize.x);
-                    BuildingAreas.Add(new BuildingTileArea(startPos, startPos + localSize, building.Building.BuildingName));
-                    building = null;
-                    startPos.y += localSize.y + 2;
-                    areaSize = High - startPos;
-                    buildingData.SetValidBuildings(areaSize);
+                    if (settlement.River != null)
+                    {
+                       if(IsIntersectingRiverSegment(settlement,startPos, startPos + localSize) == false)
+                        {
+                            localSize.x = UnityEngine.Random.Range(building.Building.MinWidth, building.Building.MaxWidth);
+                            localSize.y = UnityEngine.Random.Range(building.Building.MinHeight, building.Building.MaxHeight);
+                            horizontalEdge = Mathf.Max(horizontalEdge, startPos.x + localSize.x);
+                            BuildingAreas.Add(new BuildingTileArea(startPos, startPos + localSize, building.Building.BuildingName));
+                            building = null;
+                            startPos.y += localSize.y + 2;
+                            areaSize = High - startPos;
+                            buildingData.SetValidBuildings(areaSize);
+                        }
+                        else
+                        {
+                            startPos.y += localSize.y + 2;
+
+                        }
+                    }
+                    else
+                    {
+                        localSize.x = UnityEngine.Random.Range(building.Building.MinWidth, building.Building.MaxWidth);
+                        localSize.y = UnityEngine.Random.Range(building.Building.MinHeight, building.Building.MaxHeight);
+                        horizontalEdge = Mathf.Max(horizontalEdge, startPos.x + localSize.x);
+                        BuildingAreas.Add(new BuildingTileArea(startPos, startPos + localSize, building.Building.BuildingName));
+                        building = null;
+                        startPos.y += localSize.y + 2;
+                        areaSize = High - startPos;
+                        buildingData.SetValidBuildings(areaSize);
+                    }
+                   
 
                 }
                 else
@@ -624,9 +704,15 @@ public class SettlementTileAreaSection
             }
             startPos.y =startY;
             startPos.x = Mathf.Max(startPos.x+5, horizontalEdge + 1);
+            TileAreaRoad roadAdded = null;
             if(startPos.x-lastRoad > 25 && (High.x - startPos.x) > 20)
             {
-                GenerateAlleyway(ref buildingData, ref roadsCreated, startPos);
+                    roadAdded= GenerateAlleyway(ref buildingData, ref roadsCreated, startPos);
+                    if (roadAdded!=null&& !IsIntersectingRiverSegment(settlement, roadAdded.StartPos, roadAdded.EndPos))
+                    {
+                        roadsCreated.Add(roadAdded);
+                        roadAdded = null;
+                    }
                 startPos.x += 4;
                 lastRoad = startPos.x;
             }

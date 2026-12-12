@@ -100,7 +100,7 @@ public class DebugCheats : MonoBehaviour
                 {
                     continue;
                 }
-                LastArea.Sections[x].DebugDrawArea();
+                LastArea.Sections[x].DebugDrawArea(LastArea.Sections[x].DebugColour);
             }
         }
     }

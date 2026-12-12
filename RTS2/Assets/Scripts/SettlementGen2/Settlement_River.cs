@@ -1,5 +1,6 @@
-using UnityEngine;
 using System.Collections.Generic;
+using Unity.VisualScripting;
+using UnityEngine;
 
 [System.Serializable]
 public class Settlement_River
@@ -18,13 +19,50 @@ public class Settlement_River
 public static class RiverGenerator
 {
     static bool RiverGenerated = false;
-    public static Settlement_River GenerateRiver(Settlement_Settings settings)
+    public static Settlement_River GenerateRiver(Settlement_Settings settings,GeneratedSettlement settlement)
     {
         RiverGenerated = false;
         Settlement_River river = new Settlement_River(settings.Center);
-        GenerateInitialPoints(settings);
+        Vector2Int pos = new Vector2Int();
+        DrunkWandererResult result = null;
+        WorldChunkBatch batch = null;
+        Vector2Int overworldCoords = new Vector2Int();
+        int width = -1;
+        HashSet<DrunkWandererResult> ResultsProcessed = new HashSet<DrunkWandererResult>();
+        for(int x = (int) settlement.Corners[0].x; x < settlement.Corners[2].x; x += WorldChunkManager.ChunkBatchSize)
+        {
+            for (int y = (int)settlement.Corners[0].y; y < settlement.Corners[2].y; y += WorldChunkManager.ChunkBatchSize)
+            {
+                pos.x = x;
+                pos.y = y;
+                //if (batch!=null) 
+                {
+                    overworldCoords = WorldChunkManager.Instance.ConvertWorldCoordsToOverworldCoords(pos);
+                    result =DrunkWandererController.Instance.GetRiverData(overworldCoords,pos);
+                    if (!ResultsProcessed.Contains(result))
+                    {
+                        for (int q = 0; q < result.OriginalPositions.Count; q++)
+                        {
+                            for (int i = 0; i < result.OriginalPositions[q].Count; i++)
+                            {
+                                
+                                width = FeatureRiver.CalculateRiverWidth(OverworldGenerator.Instance.GetOverworldTile(WorldChunkManager.Instance.ConvertWorldCoordsToOverworldCoords(result.BottomCorner + result.OriginalPositions[q][0])).RiverPoint);
 
-        PerformRiverGenerationPass(settings, river);
+                                river.RiverSections.Add(new Settlement_RiverSection(
+                                   result.BottomCorner + result.OriginalPositions[q][0],
+                                    (result.OriginalPositions[q][1] - result.OriginalPositions[q][0]),
+                                    (int)Vector2.Distance(result.OriginalPositions[q][1], result.OriginalPositions[q][0]),
+                                    width
+                                   ));
+                            }
+                        }
+                        ResultsProcessed.Add(result);
+                    }
+                }
+            }
+        }
+
+      //  PerformRiverGenerationPass(settings, river);
         return river;
     }
     static List<Settlement_RiverSection> SectionWorkingCopy = new List<Settlement_RiverSection>(),Generated=new List<Settlement_RiverSection>();
@@ -184,6 +222,8 @@ public class Settlement_RiverSection
 
     public Settlement_RiverSection(Vector2 start,Vector2 dir,int length,int width)
     {
+        Debug.Log("Settlement River: " + start + " len " + length + " width " + width);
+        length += 5;
         dir = dir.normalized;
         Vector2 end = start + (dir * length);
         StartPos = start;
@@ -196,8 +236,16 @@ public class Settlement_RiverSection
         PosSideEnd = end + (perp * (width ));
         NegSideStart = start - (perp * (width ));
         NegSideEnd = end - (perp * (width ));
+        DebugDraw();
     }
 
+
+    void DebugDraw()
+    {
+        Debug.DrawLine(PosSideStart, PosSideEnd, Color.green, 999f);
+        Debug.DrawLine(NegSideStart, NegSideEnd, Color.red, 999f);
+
+    }
 
     public void UpdateEndPosition(Vector2 newEnd)
     {
@@ -208,6 +256,16 @@ public class Settlement_RiverSection
         PosSideEnd = EndPos + (perp * (Width ));
         NegSideStart = StartPos - (perp * (Width));
         NegSideEnd = EndPos - (perp * (Width ));
+    }
+
+
+    public bool RiverBoxIntersection(Vector2Int start,Vector2Int end)
+    {
+        if (LineUtil.SquareIntersection(start, end, NegSideStart, PosSideEnd))
+        {
+            return true;
+        }
+        return false;
     }
 
 

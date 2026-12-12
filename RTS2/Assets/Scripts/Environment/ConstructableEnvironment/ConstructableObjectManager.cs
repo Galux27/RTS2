@@ -127,16 +127,7 @@ public class ConstructableObjectManager : MonoBehaviour
         }
         set
         {
-            if (value == null)
-            {
-                Debug.Log("Setting to construct null");
-            }
-            else
-            {
-                Debug.Log("Setting to construct "+value.Name);
-
-
-            }
+           
             toCon = value;
         }
     }
@@ -195,7 +186,6 @@ public class ConstructableObjectManager : MonoBehaviour
         {
             return;
         }
-        Debug.Log("Created object " + toConstruct + " " + coords + "," + pos);
         ConstructableObject selectedToConstruct = AllObjects[toConstruct];
         ConstructableObjectInstance instance = new ConstructableObjectInstance(coords.x, coords.y, selectedToConstruct.Name);
         WorldChunkManager.Instance.AddEnvironmentObjectInstanceToChunk(instance);
@@ -204,7 +194,6 @@ public class ConstructableObjectManager : MonoBehaviour
 
     public void CreateObject_Generator(Vector2Int coords,Vector3 pos,string toConstruct)
     {
-        Debug.Log("Creating Object from building " + toConstruct + " at " + coords + " pos " + pos);
         ConstructableObject selectedToConstruct = AllObjects[toConstruct];
         ConstructableObjectInstance instance = new ConstructableObjectInstance(coords.x, coords.y, selectedToConstruct.Name);
         WorldChunkManager.Instance.AddEnvironmentObjectInstanceToChunk(instance);

@@ -21,6 +21,7 @@ public class FeatureRiver : OverworldFeatureToWorldConverter
     const float MinRiverWidth=2,MaxRiverWidth=32;
     public static int CalculateRiverWidth(Vector2Int riverData)
     {
+
         return Mathf.RoundToInt( Mathf.Lerp(MinRiverWidth, MaxRiverWidth, Mathf.InverseLerp(0, riverData.y, riverData.x)));
     }
 

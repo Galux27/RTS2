@@ -103,7 +103,7 @@ public class WorldChunkBatch : MonoBehaviour
     public void AddRoad(RoadData data)
     {
         Debug.Log("Batch: road added " + data.StartPos+","+data.EndPos);
-        Debug.DrawLine(new Vector3(data.StartPos.x, data.StartPos.y), new Vector3(data.EndPos.x, data.EndPos.y), Color.cyan, 999f);
+       // Debug.DrawLine(new Vector3(data.StartPos.x, data.StartPos.y), new Vector3(data.EndPos.x, data.EndPos.y), Color.cyan, 999f);
         Roads.Add(data);
         //road.GenerateRoad();
     }

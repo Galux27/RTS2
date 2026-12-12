@@ -399,7 +399,7 @@ public static class LineUtil
         Rect r1 = new Rect(Vector2.Lerp(low1, high1, .5f), high1 - low1);
         Rect r2 = new Rect(Vector2.Lerp(low2, high2, .5f), high2 - low2);
 
-        if (r2.Overlaps(r1))
+        if (r2.Overlaps(r1)||r2.Contains(r1.center-(r1.size/2))||r2.Contains(r1.center+(r1.size/2)))
         {
           //  float x1 = Mathf.Min(r1.xMax, r2.xMax);
           //  float x2 = Mathf.Max(r1.xMin, r2.xMin);

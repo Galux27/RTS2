@@ -56,8 +56,10 @@ public static class DrunkWanderer
 
 public class DrunkWandererResult
 {
+    public List<List<Vector2Int>> OriginalPositions;
     public DrunkWandererResult(int width,int height,List< List<Vector2Int>> TargetPositions,Vector2Int bottomCorner)
     {
+        OriginalPositions = TargetPositions;
         BottomCorner = bottomCorner;
         Width = width;
         Height = height;
@@ -180,6 +182,8 @@ public class DrunkWandererResult
             {
                 if (Data[x, y].HasWater)
                 {
+                    Debug.Log("River Width: drunk wanderer coords " + Data[x, y].OverworldCoords + " width " + FeatureRiver.CalculateRiverWidth(OverworldGenerator.Instance.GetOverworldTile(Data[x, y].OverworldCoords).RiverPoint) + " data" +
+                        OverworldGenerator.Instance.GetOverworldTile(Data[x, y].OverworldCoords).RiverPoint);
                     size = FeatureRiver.CalculateRiverWidth(OverworldGenerator.Instance.GetOverworldTile(Data[x, y].OverworldCoords).RiverPoint)/2;
                     for (int x1 = x - size; x1 < x + size; x1++)
                     {
