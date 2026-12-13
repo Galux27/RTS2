@@ -112,12 +112,14 @@ public class DrunkWandererController : MonoBehaviour
         OverworldTile tile = null;
         List<OverworldTile> TileNeighbours = new List<OverworldTile>();
         int neighbours = 0;
+        Vector2Int overworldCoords = new Vector2Int();
         for (int x = overworldStartCorner.x; x < overworldStartCorner.x + width; x++)
         {
             for (int y = overworldStartCorner.y; y < overworldStartCorner.y + height; y++)
             {
                 p2.x = x;
                 p2.y = y;
+                overworldCoords = p2;
                 pos.x = x - overworldStartCorner.x ;
                 pos.y = y - overworldStartCorner.y;
                 tile = OverworldGenerator.Instance.GetOverworldTile(p2);
@@ -125,97 +127,79 @@ public class DrunkWandererController : MonoBehaviour
                 p1.y = tile.Y;
                 if (!tile.Features.Contains(OverworldFeature.LargeWaterBody))
                 {
-                    continue;
+                    Debug.Log("Coast Gen: skipping " + overworldCoords + " as its got no water body tile "+p1);
                 }
                 else
                 {
-                    TileNeighbours = OverworldGenerator.Instance.GetNeighbours(p1);
+
+                    TileNeighbours = OverworldGenerator.Instance.GetNeighbours(overworldCoords);
+                    Debug.Log("Coast Gen: generating for " + overworldCoords + " tile coords " + p1+" neighbours found " +TileNeighbours.Count);
+
                     p2 = (p2 * WorldChunkManager.ChunkBatchSize) - cornerAsBatchCoords;
 
                     for (int q = 0; q < TileNeighbours.Count; q++)
                     {
-                        if (TileNeighbours[q].Features.Contains(OverworldFeature.LargeWaterBody))
+                        if (TileNeighbours[q].Features.Contains(OverworldFeature.LargeWaterBody)==false)
                         {
-                            continue;
-                        }
 
-                        List<Vector2Int> curPositions = new List<Vector2Int>();
-                        if (TileNeighbours[q].X < tile.X)
-                        {
-                            int x1 = 0;
-                            for (int y1 = 0; y1 < WorldChunkManager.ChunkBatchSize; y1++)
+                      
+
+                            List<Vector2Int> curPositions = new List<Vector2Int>();
+                            if (TileNeighbours[q].X < tile.X)
                             {
-                                x1 += Random.Range(-1, 1);
-                                x1 = (int)Mathf.Clamp(x1, 0, 5);
-                                curPositions.Add(new Vector2Int(x1, y1) + p2);
+                                int x1 = 0;
+                                for (int y1 = 0; y1 < WorldChunkManager.ChunkBatchSize; y1++)
+                                {
+                                    x1 += Random.Range(-1, 1);
+                                    x1 = (int)Mathf.Clamp(x1, 0, 5);
+                                    curPositions.Add(new Vector2Int(x1, y1) + p2);
+                                }
+
                             }
 
-                        }
-                        else if (TileNeighbours[q].X > tile.X)
-                        {
-                            int x1 = 0;
-                            for (int y1 = 0; y1 < WorldChunkManager.ChunkBatchSize; y1++)
+                            if (TileNeighbours[q].X > tile.X)
                             {
-                                x1 += Random.Range(-1, 1);
-                                x1 = (int)Mathf.Clamp(x1, 0, 5);
-                                curPositions.Add(new Vector2Int(WorldChunkManager.ChunkBatchSize - x1 - 1, y1) + p2);
+                                int x1 = 0;
+                                for (int y1 = 0; y1 < WorldChunkManager.ChunkBatchSize; y1++)
+                                {
+                                    x1 += Random.Range(-1, 1);
+                                    x1 = (int)Mathf.Clamp(x1, 0, 5);
+                                    curPositions.Add(new Vector2Int(WorldChunkManager.ChunkBatchSize - x1 - 1, y1) + p2);
+                                }
                             }
-                        }
-                        else if (TileNeighbours[q].Y < tile.Y)
-                        {
-                            int x1 = 0;
-                            for (int y1 = 0; y1 < WorldChunkManager.ChunkBatchSize; y1++)
+
+                            if (TileNeighbours[q].Y < tile.Y)
                             {
-                                x1 += Random.Range(-1, 1);
-                                x1 = (int)Mathf.Clamp(x1, 0, 5);
-                                curPositions.Add(new Vector2Int(y1, x1) + p2);
+                                int x1 = 0;
+                                for (int y1 = 0; y1 < WorldChunkManager.ChunkBatchSize; y1++)
+                                {
+                                    x1 += Random.Range(-1, 1);
+                                    x1 = (int)Mathf.Clamp(x1, 0, 5);
+                                    curPositions.Add(new Vector2Int(y1, x1) + p2);
+                                }
                             }
-                        }
-                        else if (TileNeighbours[q].Y > tile.Y)
-                        {
-                            int x1 = 0;
-                            for (int y1 = 0; y1 < WorldChunkManager.ChunkBatchSize; y1++)
+                        
+                            if (TileNeighbours[q].Y > tile.Y)
                             {
-                                x1 += Random.Range(-1, 1);
-                                x1 = (int)Mathf.Clamp(x1, 0, 5);
-                                curPositions.Add(new Vector2Int(y1, WorldChunkManager.ChunkBatchSize - x1 - 1) + p2);
+                                int x1 = 0;
+                                for (int y1 = 0; y1 < WorldChunkManager.ChunkBatchSize; y1++)
+                                {
+                                    x1 += Random.Range(-1, 1);
+                                    x1 = (int)Mathf.Clamp(x1, 0, 5);
+                                    curPositions.Add(new Vector2Int(y1, WorldChunkManager.ChunkBatchSize - x1 - 1) + p2);
+                                }
                             }
+                           
+                            neighbours += curPositions.Count;
+                            if (curPositions.Count > 0)
+                            {
+                                Debug.Log("Coast Gen: Generating for neighbour " + overworldCoords + "," + TileNeighbours[q].X + "," + TileNeighbours[q].Y + " as its got a water body " + " total changed " +
+                                                               curPositions.Count + " " + curPositions[0] + "," + curPositions[curPositions.Count - 1]);
+                            }
+                            Positions.Add(curPositions);
+
                         }
-                        neighbours += curPositions.Count;
-                        if (curPositions.Count > 0)
-                        {
-                            Debug.Log("Coast Gen: adding position " + curPositions[0]);
-                        }
-                        Positions.Add(curPositions);
-
-                    }
-                    /* p2 = (pos * WorldChunkManager.ChunkBatchSize) + halfChunk + new Vector2Int(Random.Range(-10, 10), Random.Range(-10, 10)) - cornerAsBatchCoords;
-                     for (int q = 0; q < tile.RiverData.RiverInputs.Count; q++)
-                     {
-                         List<Vector2Int> curPositions = new List<Vector2Int>();
-                         p1 = tile.RiverData.RiverInputs[q];
-                         p1 *= WorldChunkManager.ChunkBatchSize;
-                         p1 += halfChunk;
-                         p1 -= cornerAsBatchCoords;
-                         curPositions.Add(ClampToArea(p1));
-                         curPositions.Add(ClampToArea(p2));
-                         Positions.Add(curPositions);
-
-                     }
-
-                     for (int q = 0; q < tile.RiverData.RiverOutputs.Count; q++)
-                     {
-                         List<Vector2Int> curPositions = new List<Vector2Int>();
-                         p1 = tile.RiverData.RiverOutputs[q];
-                         p1 *= WorldChunkManager.ChunkBatchSize;
-                         p1 += halfChunk;
-                         p1 -= cornerAsBatchCoords;
-
-                         curPositions.Add(ClampToArea(p2));
-                         curPositions.Add(ClampToArea(p1));
-                         Positions.Add(curPositions);
-
-                     }*/
+                    } 
                 }
 
             }

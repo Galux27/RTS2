@@ -166,7 +166,7 @@ public class DrunkWandererResult
 
 
 
-    List<DrunkWandererInstance> wanderers = new List<DrunkWandererInstance>();
+    protected List<DrunkWandererInstance> wanderers = new List<DrunkWandererInstance>();
     public virtual void ExpandData()
     {
         int width = DrunkWanderer.Width();
@@ -216,7 +216,7 @@ public class DrunkWandererResult
 
 
 
-    public void UpdateWanderers()
+    public virtual void UpdateWanderers()
     {
         int updateCount = 0;
         bool hasWanderersToUpdate = true;
@@ -228,7 +228,7 @@ public class DrunkWandererResult
             for (int x = 0; x < wanderers.Count; x++)
             {
                 pos = wanderers[x].currentPosition;
-                if (Data[pos.x, pos.y].HasWater && Data[pos.x, pos.y].ID!=x)
+                if (Data[pos.x, pos.y].HasWater && Data[pos.x, pos.y].ID != x)
                 {
 
                 }
@@ -252,6 +252,32 @@ public class CoastlineDrunkWandererResult:DrunkWandererResult
     public CoastlineDrunkWandererResult(int width, int height, List<List<Vector2Int>> TargetPositions, Vector2Int bottomCorner):base(width,height,TargetPositions,bottomCorner)
     {
        
+    }
+
+    public override void UpdateWanderers()
+    {
+        int updateCount = 0;
+        bool hasWanderersToUpdate = true;
+        Vector2Int pos = new Vector2Int();
+
+
+        while (hasWanderersToUpdate && updateCount < 2000)
+        {
+            hasWanderersToUpdate = false;
+            for (int x = 0; x < wanderers.Count; x++)
+            {
+                pos = wanderers[x].currentPosition;
+              if (!wanderers[x].ReachedTarget())
+                {
+                    pos = wanderers[x].Update();
+                    Data[pos.x, pos.y].SetHasWater(x, true);
+                    hasWanderersToUpdate = true;
+                }
+
+            }
+            updateCount++;
+        }
+        ExpandData();
     }
 
     public override void ExpandData()

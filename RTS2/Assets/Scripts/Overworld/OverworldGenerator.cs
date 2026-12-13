@@ -132,18 +132,18 @@ public class OverworldGenerator : MonoBehaviour, ISerialize
                 {
                     retVal.Add(OverworldTiles[coords.x + 1, coords.y + 1]);
                 }
-                else if (coords.y >= OverworldHeight - 1)
+                else if (coords.y== OverworldHeight - 1)
                 {
                     retVal.Add(OverworldTiles[coords.x + 1, coords.y - 1]);
                 }
-                else
+                else if(coords.y<OverworldHeight-1)
                 {
                     retVal.Add(OverworldTiles[coords.x + 1, coords.y + 1]);
                     retVal.Add(OverworldTiles[coords.x + 1, coords.y - 1]);
                 }
             }
         }
-        else if (coords.x >= OverworldWidth - 1)
+        else if (coords.x == OverworldWidth - 1)
         {
             retVal.Add(OverworldTiles[coords.x-1, coords.y]);
             if (getDiagonal)
@@ -152,18 +152,18 @@ public class OverworldGenerator : MonoBehaviour, ISerialize
                 {
                     retVal.Add(OverworldTiles[coords.x - 1, coords.y + 1]);
                 }
-                else if (coords.y >= OverworldHeight - 1)
+                else if (coords.y == OverworldHeight - 1)
                 {
                     retVal.Add(OverworldTiles[coords.x - 1, coords.y - 1]);
                 }
-                else
+                else if(coords.y<OverworldHeight-1)
                 {
                     retVal.Add(OverworldTiles[coords.x - 1, coords.y + 1]);
                     retVal.Add(OverworldTiles[coords.x - 1, coords.y - 1]);
                 }
             }
         }
-        else
+        else if(coords.x<OverworldWidth-1)
         {
             retVal.Add(OverworldTiles[coords.x + 1, coords.y]);
             retVal.Add(OverworldTiles[coords.x - 1, coords.y]);
@@ -175,13 +175,13 @@ public class OverworldGenerator : MonoBehaviour, ISerialize
                     retVal.Add(OverworldTiles[coords.x - 1, coords.y + 1]);
 
                 }
-                else if (coords.y >= OverworldHeight - 1)
+                else if (coords.y == OverworldHeight - 1)
                 {
                     retVal.Add(OverworldTiles[coords.x+1, coords.y - 1]);
                     retVal.Add(OverworldTiles[coords.x - 1, coords.y - 1]);
 
                 }
-                else
+                else if(coords.y<OverworldHeight-1)
                 {
                     retVal.Add(OverworldTiles[coords.x+1, coords.y + 1]);
                     retVal.Add(OverworldTiles[coords.x+1, coords.y - 1]);
@@ -195,11 +195,11 @@ public class OverworldGenerator : MonoBehaviour, ISerialize
         {
             retVal.Add(OverworldTiles[coords.x , coords.y + 1]);
         }
-        else if (coords.y >= OverworldHeight- 1)
+        else if (coords.y == OverworldHeight- 1)
         {
             retVal.Add(OverworldTiles[coords.x , coords.y - 1]);
         }
-        else
+        else if(coords.y<OverworldHeight-1)
         {
             retVal.Add(OverworldTiles[coords.x , coords.y + 1]);
             retVal.Add(OverworldTiles[coords.x , coords.y - 1]);
