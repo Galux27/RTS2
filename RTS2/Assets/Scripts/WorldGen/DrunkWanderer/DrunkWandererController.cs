@@ -63,6 +63,22 @@ public class DrunkWandererController : MonoBehaviour
         return CoastlineData[overworldCoordsOfBatchStart];
     }
 
+    public DrunkWandererResult GetCoastlineData(Vector2Int OverworldCoords, Vector2Int batchCoords)
+    {
+        Vector2Int overworldCoords = OverworldCoords;
+        Vector2Int batchChunkIsIn = ConvertWorldCoordsToDrunkCoords(batchCoords);
+        //work out the overworld coords of the start point of the drunk wander dataset
+        Vector2Int overworldCoordsOfBatchStart = new Vector2Int(batchChunkIsIn.x / WorldChunkManager.ChunkBatchSize, batchChunkIsIn.y / WorldChunkManager.ChunkBatchSize);
+        //Create data for the rivers of the overworld tiles that it covers
+        //call the drunk wander generate method
+        if (!CoastlineData.ContainsKey(overworldCoordsOfBatchStart))
+        {
+            GenerateCoastlineData(overworldCoordsOfBatchStart, batchChunkIsIn);
+        }
+
+        return CoastlineData[overworldCoordsOfBatchStart];
+    }
+
     public DrunkWandererResult GetRiverData(Vector2Int OverworldCoords,Vector2Int batchCoords)
     {
         Vector2Int overworldCoords = OverworldCoords;

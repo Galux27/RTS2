@@ -550,6 +550,7 @@ public class OverworldSettlementDetails
 }
 public enum OverworldFeature
 {
+    None,
     River,
     Settlement,
     MajorRoad,

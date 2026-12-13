@@ -143,6 +143,11 @@ public class Road : OverworldFeatureToWorldConverter
         }
         width = RoadTypeManager.Instance.AllRoadDetails[ConvertToRoadType(myFeature).ToString()].RoadWidth;
 
+        EasyStopwatch.StartStopwatch();
+        DrunkWandererRoadController.Instance.GetRoadData(toGenerateIn.OverworldCoords, toGenerateIn.coords);
+        EasyStopwatch.StopStopwatch();
+        Debug.Log("Drunk Roads: drunken roads took " + EasyStopwatch.GetStopwatchElapsedTime());
+
         //if (myTile.Features.Contains(OverworldFeature.Settlement))
         //{
         //    GenerateRoadToExistingSettlement(toGenerateIn, myTile, AdjacentTiles);
