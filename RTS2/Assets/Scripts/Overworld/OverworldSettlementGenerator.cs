@@ -215,7 +215,6 @@ public class OverworldSettlement
         Settlement_Settings settings = GetSettingsForSettlement();
         GeneratedInstance = new GeneratedSettlement();
         GeneratedInstance.GenerateSettlementAreas(settings,WorldChunkManager.ChunkBatchSize);
-
         SettlementGenerator.GenerateSettlement(GeneratedInstance, settings);
         Debug.LogError("Generated settlement ID " + Id + "," + settings.Center + "," + settings.Size+","+GeneratedInstance.highways.Count+","+GeneratedInstance.avenues.Count+","+GeneratedInstance.roads.Count);
 
@@ -235,6 +234,45 @@ public class OverworldSettlement
 
     }
 
+    Vector2Int GetIndexesForRoadInSegment(DrunkWandererFinalRoad road,Vector2Int bottomLeft)
+    {
+        Vector2Int topRight = bottomLeft;
+        topRight.x += WorldChunkManager.ChunkBatchSize;
+        topRight.y += WorldChunkManager.ChunkBatchSize;
+
+        Vector2Int retVal = new Vector2Int(-1,-1);
+
+        for(int x = 0; x < road.path.Count; x++)
+        {
+            if (retVal.x == -1)
+            {
+                if (PointBetween(road.path[x], bottomLeft, topRight))
+                {
+                    retVal.x = x;
+                }
+            }
+            else
+            {
+                if (PointBetween(road.path[x], bottomLeft, topRight))
+                {
+                    retVal.y = x;
+                }
+            }
+        }
+
+
+        return retVal;
+    }
+
+    bool PointBetween(Vector2Int point,Vector2Int min,Vector2Int max)
+    {
+        return ValBetween(point.x, min.x, max.x) && ValBetween(point.y, min.y, max.y);
+    }
+
+    bool ValBetween(int val,int min,int max)
+    {
+        return val >= min && val <= max;
+    }
 
     public Settlement_Settings GetSettingsForSettlement()
     {
@@ -242,49 +280,82 @@ public class OverworldSettlement
 
         Vector2Int Min = new Vector2Int(9999999, 999999), Max = new Vector2Int(-9999999, -9999999);
         Vector2Int cp = pointsInSettlement[0];
-        Vector2Int wp = cp* WorldChunkManager.ChunkBatchSize;
+        Vector2Int worldPosition = cp* WorldChunkManager.ChunkBatchSize;
+        Vector2Int worldPositionTop = worldPosition + new Vector2Int(WorldChunkManager.ChunkBatchSize, WorldChunkManager.ChunkBatchSize);
         Vector2Int overworldOffset = OverworldGenerator.Instance.GetOverworldStartingCoords() * WorldChunkManager.ChunkBatchSize;
         OverworldTile curTile = null;
-        for(int x = 0; x < pointsInSettlement.Count; x++)
+        DrunkWandererRoadData data = null;
+        for (int x = 0; x < pointsInSettlement.Count; x++)
         {
             cp = pointsInSettlement[x];
-            wp = cp * WorldChunkManager.ChunkBatchSize;
-            if (wp.x < Min.x)
+            worldPosition = cp * WorldChunkManager.ChunkBatchSize;
+            if (worldPosition.x < Min.x)
             {
-                Min.x = wp.x;
+                Min.x = worldPosition.x;
             }
-            if (wp.x > Max.x)
+            if (worldPosition.x > Max.x)
             {
-                Max.x = wp.x;
+                Max.x = worldPosition.x;
             }
 
-            if (wp.y < Min.y)
+            if (worldPosition.y < Min.y)
             {
-                Min.y = wp.y;
+                Min.y = worldPosition.y;
             }
-            if (wp.y> Max.y)
+            if (worldPosition.y > Max.y)
             {
-                Max.y = wp.y;
+                Max.y = worldPosition.y;
             }
-            curTile = OverworldGenerator.Instance.OverworldTiles[cp.x, cp.y];
-            if (curTile.Features.Contains(OverworldFeature.MajorRoad))
-            {
-                settings.ManualHighwayPoints.Add(wp);
 
-            }
-            if (curTile.Features.Contains(OverworldFeature.MinorRoad))
-            {
-                settings.ManualAvenuePoints.Add(wp);
-            }
-            if (curTile.Features.Contains(OverworldFeature.Backroad))
-            {
-                settings.ManualRoadPoints.Add(wp);
-            }
-            if (curTile.Features.Contains(OverworldFeature.River))
-            {
-                settings.ManualRiverPoints.Add(wp);
-            }
         }
+        for (int x = 0; x < pointsInSettlement.Count; x++)
+        {
+            cp = pointsInSettlement[x];
+            worldPosition = cp * WorldChunkManager.ChunkBatchSize;
+            data = DrunkWandererRoadController.Instance.GetRoadData(cp, worldPosition);
+
+            if (data != null && data.RoadsGenerated.Count>0)
+            {
+                for(int q = 0; q < data.RoadsGenerated.Count; q++)
+                {
+                    Vector2Int pointsInRange = GetIndexesForRoadInSegment(data.RoadsGenerated[q], worldPosition);
+                    if (pointsInRange.x > -1 && pointsInRange.y > -1)
+                    {
+                        if (data.RoadsGenerated[q].Feature == OverworldFeature.MajorRoad)
+                        {
+                            settings.ManualHighwayPoints.Add(data.RoadsGenerated[q].path[pointsInRange.x]);
+                            settings.ManualHighwayPoints.Add(data.RoadsGenerated[q].path[pointsInRange.y]);
+
+
+                        }
+                        else if (data.RoadsGenerated[q].Feature == OverworldFeature.MinorRoad)
+                        {
+                            settings.ManualAvenuePoints.Add(data.RoadsGenerated[q].path[pointsInRange.x]);
+                            settings.ManualAvenuePoints.Add(data.RoadsGenerated[q].path[pointsInRange.y]);
+
+                        }
+                        else if (data.RoadsGenerated[q].Feature == OverworldFeature.Backroad)
+                        {
+                            settings.ManualRoadPoints.Add(data.RoadsGenerated[q].path[pointsInRange.x]);
+                            settings.ManualRoadPoints.Add(data.RoadsGenerated[q].path[pointsInRange.y]);
+
+
+                        }
+                    }
+                }
+                curTile = OverworldGenerator.Instance.OverworldTiles[cp.x, cp.y];
+               
+                if (curTile.Features.Contains(OverworldFeature.River))
+                {
+                    settings.ManualRiverPoints.Add(worldPosition);
+                }
+            }
+            Debug.LogError("Settlement: existing points " + settings.ManualRoadPoints.Count + "," + settings.ManualAvenuePoints.Count + "," + settings.ManualHighwayPoints.Count + " total " + data.RoadsGenerated.Count+" pos "+ worldPosition);
+
+        }
+
+
+
         settings.GenerateHighwayStarts = true;
         //settings.StartingHighwayCount = 5;
        

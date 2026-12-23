@@ -227,7 +227,7 @@ public class DrunkWandererRoadData
         }
         return new Vector2Int(startPoint.x + WorldChunkManager.ChunkBatchSize / 2, startPoint.y + WorldChunkManager.ChunkBatchSize / 2);
     }
-    public List<List<Vector2Int>> RoadsGenerated = new List<List<Vector2Int>>();
+    public List<DrunkWandererFinalRoad> RoadsGenerated = new List<DrunkWandererFinalRoad>();
 
     public void DebugDrawRoads()
     {
@@ -235,12 +235,12 @@ public class DrunkWandererRoadData
         Vector3 p2 = new Vector3();
         for(int x = 0; x < RoadsGenerated.Count; x++)
         {
-            for(int y = 0; y < RoadsGenerated[x].Count-1; y++)
+            for(int y = 0; y < RoadsGenerated[x].path.Count-1; y++)
             {
-                p1.x = RoadsGenerated[x][y].x;
-                p1.y= RoadsGenerated[x][y].y;
-                p2.x = RoadsGenerated[x][y + 1].x;
-                p2.y = RoadsGenerated[x][y + 1].y;
+                p1.x = RoadsGenerated[x].path[y].x;
+                p1.y= RoadsGenerated[x].path[y].y;
+                p2.x = RoadsGenerated[x].path[y + 1].x;
+                p2.y = RoadsGenerated[x].path[y + 1].y;
                 Debug.DrawLine(p1, p2, Color.red, 999f); 
             }
         }
@@ -279,7 +279,7 @@ public class DrunkWandererRoadData
                     }
                 }
                 Road.Add(PointsToLink[x+1] + worldOffset);
-                RoadsGenerated.Add(Road);
+                RoadsGenerated.Add(new DrunkWandererFinalRoad(feature,Road));
             }
 
         }
@@ -387,6 +387,18 @@ public class DrunkWandererRoadData
         if (dstX > dstY)
             return 14 * dstY + 10 * (dstX - dstY);
         return 14 * dstX + 10 * (dstY - dstX);
+    }
+}
+
+public class DrunkWandererFinalRoad
+{
+    public List<Vector2Int> path = new List<Vector2Int>();
+    public OverworldFeature Feature;
+
+    public DrunkWandererFinalRoad(OverworldFeature feature,List<Vector2Int> path)
+    {
+        this.path = path;
+        Feature = feature;
     }
 }
 
