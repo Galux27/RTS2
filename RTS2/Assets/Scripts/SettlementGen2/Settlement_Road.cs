@@ -64,7 +64,22 @@ public class Settlement_Road
             createdFrom.AddRoadConnection(this);
         }
     }
-
+    public Settlement_Road(Vector2Int start, Vector2Int End, Settlement_RoadType myType, Settlement_Road createdFrom = null)
+    {
+        StartPos = start;
+        Direction = End - start;
+        Direction = Direction.normalized;
+        Length = Vector2Int.Distance(start,End);
+        EndPos = End;
+        debugColor = new Color(Random.value, Random.value, Random.value, 1f);
+        MyID = new Settlement_RoadID();
+        RoadNode = new Settlement_RoadJunction(GetPositionOnRoad(.5f));
+        RoadType = myType;
+        if (createdFrom != null)
+        {
+            createdFrom.AddRoadConnection(this);
+        }
+    }
     public void UpdateEndPosition(Vector2 pos)
     {
         Length=Vector2.Distance(StartPos, pos);

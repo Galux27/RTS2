@@ -55,6 +55,8 @@ public class Road : OverworldFeatureToWorldConverter
         RoadType myType = GetRoadTypeFromOverworldFeature(myFeature);
         Vector2Int roadStart = toGenerateIn.Center();//centerChunk.ChunkTiles[centerChunk.ChunkTiles.GetLength(0)/2,centerChunk.ChunkTiles.GetLength(1)/2].Coords();
       
+
+
             List<PathfindingNode> path = null;
         Vector2Int target = Vector2Int.zero;
         Vector2Int offCenter = roadStart;
@@ -144,9 +146,27 @@ public class Road : OverworldFeatureToWorldConverter
         width = RoadTypeManager.Instance.AllRoadDetails[ConvertToRoadType(myFeature).ToString()].RoadWidth;
 
         EasyStopwatch.StartStopwatch();
-        DrunkWandererRoadController.Instance.GetRoadData(toGenerateIn.OverworldCoords, toGenerateIn.coords);
+        //use the points in road data to generate the roads rather than the current system
+        DrunkWandererRoadData data = DrunkWandererRoadController.Instance.GetRoadData(toGenerateIn.OverworldCoords, toGenerateIn.coords);
+
+        if (data != null)
+        {
+            for(int x = 0; x < data.RoadsGenerated.Count; x++)
+            {
+                for(int q = 0; q < data.RoadsGenerated[x].path.Count-1; q++)
+                {
+                    if (data.RoadsGenerated[x].Feature == myFeature)
+                    {
+                        AddRoad(toGenerateIn, GetRoadTypeFromOverworldFeature(myFeature), data.RoadsGenerated[x].path[q], data.RoadsGenerated[x].path[q + 1], width);
+                    }
+                }
+
+            }
+        }
+
         EasyStopwatch.StopStopwatch();
         Debug.Log("Drunk Roads: drunken roads took " + EasyStopwatch.GetStopwatchElapsedTime());
+        return;
 
         //if (myTile.Features.Contains(OverworldFeature.Settlement))
         //{

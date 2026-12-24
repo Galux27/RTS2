@@ -217,7 +217,8 @@ public class OverworldSettlement
         GeneratedInstance.GenerateSettlementAreas(settings,WorldChunkManager.ChunkBatchSize);
         SettlementGenerator.GenerateSettlement(GeneratedInstance, settings);
         Debug.LogError("Generated settlement ID " + Id + "," + settings.Center + "," + settings.Size+","+GeneratedInstance.highways.Count+","+GeneratedInstance.avenues.Count+","+GeneratedInstance.roads.Count);
-
+        //need to add something to split areas that are intersected by the original roads so they don't have buildings placed ontop of them
+        //also need to add a bugfix so that the edges of chunks will be connected by these roads
         GeneratedInstance.PopulateAreas(settings, WorldChunkManager.ChunkBatchSize);
 
         SettlementTileArea area = new SettlementTileArea(GeneratedInstance, settings);

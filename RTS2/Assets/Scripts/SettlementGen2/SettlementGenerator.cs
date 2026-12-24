@@ -93,6 +93,8 @@ public  static class SettlementGenerator
         OverworldTile tile = null,neighbour=null;
         GeneratedSettlementArea current = null;
         int count = 0;
+        Debug.Log("Total roads from overworld " + settings.ManualRoadPoints.Count+","+settings.ManualAvenuePoints+","+settings.ManualHighwayPoints.Count);
+
         for (int q = 0; q < CurrentlyGenerating.areas.GetLength(0); q++)
         {
             for (int r = 0; r < CurrentlyGenerating.areas.GetLength(1); r++)
@@ -100,29 +102,36 @@ public  static class SettlementGenerator
                 current = CurrentlyGenerating.areas[q, r];
                 neighbours = NeighbouringAreas(q, r);
                 tile = OverworldGenerator.Instance.OverworldTiles[current.OverworldTile.x, current.OverworldTile.y];
-                for(int x = 0; x < neighbours.Count; x++)
+
+                for(int x = 0; x < settings.ManualHighwayPoints.Count-1; x += 2)
                 {
-                    neighbour = OverworldGenerator.Instance.GetOverworldTile(neighbours[x].OverworldTile);
-                    if (neighbour.Features.Contains(OverworldFeature.MajorRoad) && tile.Features.Contains(OverworldFeature.MajorRoad))
+                    if (WorldChunkManager.Instance.ConvertWorldCoordsToOverworldCoords(settings.ManualHighwayPoints[x])==current.OverworldTile
+                        || WorldChunkManager.Instance.ConvertWorldCoordsToOverworldCoords(settings.ManualHighwayPoints[x+1]) == current.OverworldTile)
                     {
-                        highways.Add(new Settlement_Road(current.Center(),  (neighbours[x].Center()- current.Center()).normalized, WorldChunkManager.ChunkBatchSize , Settlement_RoadType.Highway));
+                        highways.Add(new Settlement_Road(settings.ManualHighwayPoints[x], settings.ManualHighwayPoints[x + 1], Settlement_RoadType.Highway));
                         count++;
-                    }
-                    
-                    if (neighbour.Features.Contains(OverworldFeature.MinorRoad) && tile.Features.Contains(OverworldFeature.MinorRoad))
-                    {
-                        avenues.Add(new Settlement_Road(current.Center(), (neighbours[x].Center() - current.Center()).normalized, WorldChunkManager.ChunkBatchSize , Settlement_RoadType.Avenue));
-                        count++;
-
-                    }
-                    
-                    if (neighbour.Features.Contains(OverworldFeature.Backroad) && tile.Features.Contains(OverworldFeature.Backroad))
-                    {
-                        roads.Add(new Settlement_Road(current.Center(), (neighbours[x].Center() - current.Center()).normalized, WorldChunkManager.ChunkBatchSize , Settlement_RoadType.Road));
-                        count++;
-
                     }
                 }
+
+                for (int x = 0; x < settings.ManualAvenuePoints.Count - 1; x += 2)
+                {
+                    if (WorldChunkManager.Instance.ConvertWorldCoordsToOverworldCoords(settings.ManualAvenuePoints[x]) == current.OverworldTile
+                        || WorldChunkManager.Instance.ConvertWorldCoordsToOverworldCoords(settings.ManualAvenuePoints[x + 1]) == current.OverworldTile)
+                    {
+                      avenues.Add(new Settlement_Road(settings.ManualAvenuePoints[x], settings.ManualAvenuePoints[x + 1], Settlement_RoadType.Avenue));
+                        count++;
+                    }
+                }
+                for (int x = 0; x < settings.ManualRoadPoints.Count - 1; x+=2)
+                {
+                    if (WorldChunkManager.Instance.ConvertWorldCoordsToOverworldCoords(settings.ManualRoadPoints[x]) == current.OverworldTile
+                        || WorldChunkManager.Instance.ConvertWorldCoordsToOverworldCoords(settings.ManualRoadPoints[x + 1]) == current.OverworldTile)
+                    {
+                        roads.Add(new Settlement_Road(settings.ManualRoadPoints[x], settings.ManualRoadPoints[x + 1], Settlement_RoadType.Road));
+                        count++;
+                    }
+                }
+               
 
             }
         }
@@ -204,7 +213,7 @@ public  static class SettlementGenerator
         }
         Vector2 startPos = GetEdge(settings);
         Vector2 dir = settings.Center - startPos;
-
+        
         for (int x = 0; x < settings.StartingHighwayCount; x++)
         {
            

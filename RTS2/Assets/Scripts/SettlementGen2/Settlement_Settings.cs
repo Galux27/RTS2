@@ -16,8 +16,8 @@ public class Settlement_Settings
 
     public int RiverPoints, RiverWidth,RiverSectionLength;
 
-    public List<Vector2> ManualHighwayPoints=new List<Vector2>(),
-        ManualAvenuePoints = new List<Vector2>(),
-        ManualRoadPoints = new List<Vector2>(),
-        ManualRiverPoints = new List<Vector2>();
+    public List<Vector2Int> ManualHighwayPoints=new List<Vector2Int>(),
+        ManualAvenuePoints = new List<Vector2Int>(),
+        ManualRoadPoints = new List<Vector2Int>(),
+        ManualRiverPoints = new List<Vector2Int>();
 }

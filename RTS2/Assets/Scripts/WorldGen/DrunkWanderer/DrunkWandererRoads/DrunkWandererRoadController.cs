@@ -131,14 +131,26 @@ public class DrunkWandererRoadData
     const int MaxNodesCanCheck = 3000;
 
     public DrunkWandererRoadNode[,] RoadNodes;
+    bool DoesOverworldHaveSettlement(Vector2Int coords)
+    {
+        return OverworldGenerator.Instance.GetOverworldTile(coords.x, coords.y).Features.Contains(OverworldFeature.Settlement);
+    }
+
     public DrunkWandererRoadData(int width, int height, Vector2Int bottomLeft)
     {
         RoadNodes = new DrunkWandererRoadNode[width, height];
+        Vector2Int worldPos = new Vector2Int(0, 0);
+        Vector2Int cornerWorld = OverworldGenerator.Instance.ConvertOverworldCoordsToWorldCoordsTo(bottomLeft);
+        Vector2Int overworld = new Vector2Int();
         for (int x = 0; x < width; x++)
         {
             for (int y = 0; y < height; y++)
             {
-                RoadNodes[x, y] = new DrunkWandererRoadNode(x, y);
+                worldPos = cornerWorld;
+                worldPos.x += x;
+                worldPos.y += y;
+                overworld = WorldChunkManager.Instance.ConvertWorldCoordsToOverworldCoords(worldPos);
+                RoadNodes[x, y] = new DrunkWandererRoadNode(x, y,!DoesOverworldHaveSettlement(overworld));
             }
         }
 
@@ -421,11 +433,14 @@ public class DrunkWandererRoadNode
     }
 
     public DrunkWandererRoadNode Parent;
-    public DrunkWandererRoadNode(int x,int y)
+    public DrunkWandererRoadNode(int x, int y, bool randomness = true)
     {
         X = x;
         Y = y;
-        Weight = Random.Range(0, 20);
+        if (randomness)
+        {
+            Weight = Random.Range(0, 20);
+        }
     }
     public void SetParent(DrunkWandererRoadNode node)
     {
