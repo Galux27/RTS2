@@ -140,6 +140,7 @@ public  static class SettlementGenerator
 
     public static void DebugDrawSettlementRoads(GeneratedSettlement settlement,float duration)
     {
+        return;
         if (settlement != null && settlement.areas != null)
         {
            

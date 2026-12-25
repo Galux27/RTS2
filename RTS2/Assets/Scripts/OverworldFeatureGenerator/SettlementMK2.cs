@@ -30,7 +30,7 @@ public class SettlementMK2 : OverworldFeatureToWorldConverter
             }
             if (details == null)
             {
-                Debug.LogError("Abandoning settlement gen in " + toGenerateIn.coords + " due to no details");
+                //Debug.LogError("Abandoning settlement gen in " + toGenerateIn.coords + " due to no details");
                 return;
             }
         }
