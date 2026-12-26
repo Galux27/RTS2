@@ -57,24 +57,112 @@ public class DrunkWandererRoadController : MonoBehaviour
         OverworldFeature checkingFor = OverworldFeature.MinorRoad;
         DrunkWandererRoadData data = new DrunkWandererRoadData(DrunkWanderer.Width(), DrunkWanderer.Height(), overworldStartCorner);
         Vector2Int[,] RoadPoints = new Vector2Int[width,height];
-
+        Vector2Int lowGridPos = new Vector2Int();
+        Vector2Int highGridPos = new Vector2Int();
+        float xLerp = 0f;
+        float yLerp = 0f;
+        Debug.Log("Road Edge: Dimensions " + width + " x " + height);
+        float xIncrement = 1f / width;
+        float yIncrement = 1f / height;
+        Vector3 offset = new Vector3(overworldStartCorner.x*WorldChunkManager.ChunkBatchSize,overworldStartCorner.y*WorldChunkManager.ChunkBatchSize);
         for(int x = 0; x < width; x++)
         {
+            xLerp = Mathf.InverseLerp(0, width, x);
             for(int y = 0; y < height; y++)
             {
+                yLerp = Mathf.InverseLerp(0, height, y);
+                
+              
+
                 pos.x = x;
                 pos.y = y;
                 pos += overworldStartCorner;
                 tile = OverworldGenerator.Instance.GetOverworldTile(pos);
-                if (!tile.Features.Contains(checkingFor))
-                {
-                    RoadPoints[x, y] = new Vector2Int(-1, -1);
+                Debug.Log("Road Edge: tile " + tile.X+","+tile.Y+" from pos "+ pos+" contains feature "+ tile.Features.Contains(checkingFor));
 
-                }
-                else
+                if (tile.Features.Contains(checkingFor))
                 {
+                    lowGridPos.x = (int)Mathf.Lerp(0, DrunkWanderer.Width(), xLerp);
+                    highGridPos.x = (int)Mathf.Lerp(0, DrunkWanderer.Width(), xLerp + xIncrement);
+                    lowGridPos.y = (int)Mathf.Lerp(0, DrunkWanderer.Height(), yLerp);
+                    highGridPos.y = (int)Mathf.Lerp(0, DrunkWanderer.Height(), yLerp + yIncrement);
+                    Debug.DrawLine(new Vector3(lowGridPos.x, lowGridPos.y) + offset, new Vector3(lowGridPos.x, highGridPos.y) + offset, Color.blue, 999f);
+                    Debug.DrawLine(new Vector3(lowGridPos.x, lowGridPos.y) + offset, new Vector3(highGridPos.x, lowGridPos.y) + offset, Color.blue, 999f);
+                    Debug.DrawLine(new Vector3(highGridPos.x, lowGridPos.y) + offset, new Vector3(highGridPos.x, highGridPos.y) + offset, Color.blue, 999f);
+                    Debug.DrawLine(new Vector3(lowGridPos.x, highGridPos.y) + offset, new Vector3(highGridPos.x, highGridPos.y) + offset, Color.blue, 999f);
+
                     RoadPoints[x, y] = data.GetNearestPassibleCoords((pos - overworldStartCorner) * WorldChunkManager.ChunkBatchSize);
+                    for(int x1 = x - 1; x1 <= x + 1; x1++)
+                    {
+                        for(int y1= y - 1; y1 <= y + 1; y1++)
+                        {
+                            if (x1 == x || y1 == y)
+                            {
+                                Vector2Int pos2 = new Vector2Int(x1, y1) + overworldStartCorner;
+                                OverworldTile tile2 = OverworldGenerator.Instance.GetOverworldTile(pos2);
+                                if (tile2.Features.Contains(checkingFor))
+                                {
+                                    if (x1 < x)
+                                    {
+                                        RoadConnections.Add(RoadPoints[x, y]);
+                                        RoadConnections.Add(new Vector2Int(lowGridPos.x, RoadPoints[x, y].y));
+                                    }
+
+                                    if (x1 > x)
+                                    {
+                                        RoadConnections.Add(RoadPoints[x, y]);
+                                        RoadConnections.Add(new Vector2Int(highGridPos.x-1, RoadPoints[x, y].y));
+                                    }
+
+                                    if (y1 < y)
+                                    {
+                                        RoadConnections.Add(RoadPoints[x, y]);
+                                        RoadConnections.Add(new Vector2Int(RoadPoints[x, y].x, lowGridPos .y));
+                                    }
+
+                                    if (y1 > y)
+                                    {
+                                        RoadConnections.Add(RoadPoints[x, y]);
+                                        RoadConnections.Add(new Vector2Int(RoadPoints[x, y].x, highGridPos.y-1));
+                                    }
+                                }
+
+                            }
+                            else
+                            {
+                                Vector2Int pos2 = new Vector2Int(x1, y1) + overworldStartCorner;
+                                OverworldTile tile2 = OverworldGenerator.Instance.GetOverworldTile(pos2);
+                                if (tile2.Features.Contains(checkingFor))
+                                {
+                                    if (x1 < x && y1<y)
+                                    {
+                                        RoadConnections.Add(RoadPoints[x, y]);
+                                        RoadConnections.Add(new Vector2Int(lowGridPos.x, lowGridPos.y));
+                                    }
+
+                                    if (x1 > x && y1>y)
+                                    {
+                                        RoadConnections.Add(RoadPoints[x, y]);
+                                        RoadConnections.Add(new Vector2Int(highGridPos.x - 1, highGridPos.y - 1));
+                                    }
+
+                                    if (x1 < x && y1 > y)
+                                    {
+                                        RoadConnections.Add(RoadPoints[x, y]);
+                                        RoadConnections.Add(new Vector2Int(lowGridPos.x, highGridPos.y - 1));
+                                    }
+
+                                    if (x1 > x && y1 < y)
+                                    {
+                                        RoadConnections.Add(RoadPoints[x, y]);
+                                        RoadConnections.Add(new Vector2Int(highGridPos.x - 1, lowGridPos.y));
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
+                
             }
         }
        
@@ -192,26 +280,26 @@ public class DrunkWandererRoadController : MonoBehaviour
             }
         }
             Debug.Log("Road Edge: " + RoadEdge + "/" + edgeCount);
-        List<Vector2Int> neighbours = new List<Vector2Int>();
-        for(int x = 0; x < width; x++)
-        {
-            for(int y=0;y<height;y++)
-            {
-                if (RoadPoints[x, y].x >= 0)
-                {
-                    AssignNeighboursToList(ref neighbours, x, y, RoadPoints);
-                    for(int q = 0; q < neighbours.Count; q++)
-                    {
+        //List<Vector2Int> neighbours = new List<Vector2Int>();
+        //for(int x = 0; x < width; x++)
+        //{
+        //    for(int y=0;y<height;y++)
+        //    {
+        //        if (RoadPoints[x, y].x >= 0)
+        //        {
+        //            AssignNeighboursToList(ref neighbours, x, y, RoadPoints);
+        //            for(int q = 0; q < neighbours.Count; q++)
+        //            {
                         
-                        RoadConnections.Add(RoadPoints[x, y]);
-                        RoadConnections.Add(neighbours[q]);
+        //                RoadConnections.Add(RoadPoints[x, y]);
+        //                RoadConnections.Add(neighbours[q]);
 
-                    }
+        //            }
 
                     
-                }
-            }
-        }
+        //        }
+        //    }
+        //}
         Debug.Log("Road Edge: generating roads for" + checkingFor);
         data.GenerateRoads(RoadConnections,checkingFor,batch);
         data.DebugDrawRoads();
@@ -223,12 +311,15 @@ public class DrunkWandererRoadController : MonoBehaviour
     void AssignNeighboursToList(ref List<Vector2Int> positions,int x,int y, Vector2Int[,] roadPoints)
     {
         positions.Clear();
+        int horizontalCount = 0;
         if (x > 0)
         {
             if (roadPoints[x - 1, y].x >= 0)
             {
                 positions.Add(roadPoints[x - 1, y]);
+                horizontalCount++;
             }
+            
         }
 
         if (x < roadPoints.GetLength(0)-1)
@@ -236,14 +327,18 @@ public class DrunkWandererRoadController : MonoBehaviour
             if (roadPoints[x + 1, y].x >= 0)
             {
                 positions.Add(roadPoints[x + 1, y]);
+                horizontalCount++;
             }
         }
 
+      
+        int verticalCount = 0;
         if (y > 0)
         {
             if (roadPoints[x, y - 1].x >= 0)
             {
                 positions.Add(roadPoints[x, y - 1]);
+                verticalCount++;
             }
         }
 
@@ -252,8 +347,51 @@ public class DrunkWandererRoadController : MonoBehaviour
             if (roadPoints[x , y + 1].x >= 0)
             {
                 positions.Add(roadPoints[x , y + 1]);
+                verticalCount++;
             }
         }
+
+        //if (positions.Count <= 1)
+        //{
+        //    if (x > 0)
+        //    {
+        //        if (y > 0)
+        //        {
+        //            if (roadPoints[x - 1, y - 1].x >= 0)
+        //            {
+        //                positions.Add(roadPoints[x - 1, y - 1]);
+        //            }
+        //        }
+
+        //        if (y < roadPoints.GetLength(1) - 1)
+        //        {
+        //            if (roadPoints[x - 1, y + 1].x >= 0)
+        //            {
+        //                positions.Add(roadPoints[x - 1, y + 1]);
+        //            }
+        //        }
+
+        //    }
+
+        //    if (x < roadPoints.GetLength(0) - 1)
+        //    {
+        //        if (y < roadPoints.GetLength(1) - 1)
+        //        {
+        //            if (roadPoints[x + 1, y + 1].x >= 0)
+        //            {
+        //                positions.Add(roadPoints[x + 1, y + 1]);
+        //            }
+        //        }
+
+        //        if (y > 0)
+        //        {
+        //            if (roadPoints[x + 1, y - 1].x >= 0)
+        //            {
+        //                positions.Add(roadPoints[x + 1, y - 1]);
+        //            }
+        //        }
+        //    }
+        //}
     }
 }
 
@@ -362,9 +500,9 @@ public class DrunkWandererRoadData
         int height = Mathf.Min(RoadNodes.GetLength(1) - 1, startPoint.y + WorldChunkManager.ChunkBatchSize);
         int startX = Mathf.Clamp(startPoint.x,0, width);
         int startY = Mathf.Clamp(startPoint.y,0, height);
-        for(int x =startX; x < width; x++)
+        for (int x = startX; x < width; x++)
         {
-            for (int y =startY; y<height; y++)
+            for (int y = startY; y < height; y++)
             {
                 if (RoadNodes[x, y].Weight <= 100)
                 {
@@ -378,13 +516,14 @@ public class DrunkWandererRoadData
     Color DebugCol;
     public void DebugDrawRoads()
     {
-        DebugCol = new Color(Random.value, Random.value, Random.value, 1f);
+       
         Vector3 p1 = new Vector3();
         Vector3 p2 = new Vector3();
         for(int x = 0; x < RoadsGenerated.Count; x++)
         {
             for(int y = 0; y < RoadsGenerated[x].path.Count-1; y++)
             {
+                DebugCol = new Color(Random.value, Random.value, Random.value, 1f);
                 p1.x = RoadsGenerated[x].path[y].x;
                 p1.y= RoadsGenerated[x].path[y].y;
                 p2.x = RoadsGenerated[x].path[y + 1].x;
