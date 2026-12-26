@@ -49,8 +49,8 @@ public class MapScreen_UIElement : BaseUIElement
     {
         RectTransformUtility.ScreenPointToLocalPointInRectangle(MapImage.rectTransform, Input.mousePosition, null, out mousePos);
         mousePos += MapImage.rectTransform.sizeDelta / 2;
-        overworldCoords.x = Mathf.FloorToInt(Mathf.Clamp( Mathf.Lerp(0, OverworldGenerator.Instance.OverworldWidth, Mathf.InverseLerp(0, MapImage.rectTransform.sizeDelta.x, mousePos.x)),0,OverworldGenerator.Instance.OverworldWidth));
-        overworldCoords.y = Mathf.FloorToInt(Mathf.Clamp(Mathf.Lerp(0, OverworldGenerator.Instance.OverworldHeight, Mathf.InverseLerp(0, MapImage.rectTransform.sizeDelta.y, mousePos.y)), 0, OverworldGenerator.Instance.OverworldHeight));
+        overworldCoords.x = Mathf.FloorToInt(Mathf.Clamp( Mathf.Lerp(0, OverworldGenerator.Instance.OverworldWidth-1, Mathf.InverseLerp(0, MapImage.rectTransform.sizeDelta.x, mousePos.x)),0,OverworldGenerator.Instance.OverworldWidth));
+        overworldCoords.y = Mathf.FloorToInt(Mathf.Clamp(Mathf.Lerp(0, OverworldGenerator.Instance.OverworldHeight-1, Mathf.InverseLerp(0, MapImage.rectTransform.sizeDelta.y, mousePos.y)), 0, OverworldGenerator.Instance.OverworldHeight));
 
 
         TileHoveringOver = OverworldGenerator.Instance.OverworldTiles[ overworldCoords.x, overworldCoords.y];
