@@ -275,10 +275,8 @@ public static class RoadGenerator
                 // Debug.LogError("Batch: batch is null " +data.StartPos+","+data.EndPos + "," + direction + "," + Batch+","+ currentBatch);
             }
             startPos += direction;
-
         }
         int propCount = 0;
-        Debug.Log("Road Edge: tiles updated count " + updatedTilesCount+" fromn " +startPos+" to " + endPos+" props "+ propCount);
     }
 
     static void GenerateRoadEdgeProps(Vector2Int startCoords, RoadData data, Vector2 direction, out int updatedTilesCount, Vector2Int currentBatch,ref Dictionary<string,Vector2> LastPositionForObjects)

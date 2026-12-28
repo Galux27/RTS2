@@ -73,9 +73,7 @@ public class RoadObjects_MapFeature : MapFeatureBase
                 }
                 if (isValid)
                 {
-                    Debug.Log("Generating road objects, creating road ojbects "+ obj.name + " at "+ posForObj+" offset " + offset+"Road points "
-                        + road .StartPos+ ","+ road.EndPos+ " chunk batch "+ toGenerateIn.coords+","+toPutOn.Coords()+","+toPutOn.Batch+","+road.IsGenerated+","+road.IsGenerated);
-
+                 
                     EnvironmentObjectInstance toAdd = new EnvironmentObjectInstance(toPutOn.x,toPutOn.y,objID);
                     WorldChunkManager.Instance.ChunkBatches[toPutOn.Batch].Chunks[toPutOn.Chunk.x, toPutOn.Chunk.y].AddEnvironmentObject(toAdd);
                     WorldController.Instance.SetTilesAroundEnvrionmentObjectTraversable(toAdd, obj.BlocksTile==false);

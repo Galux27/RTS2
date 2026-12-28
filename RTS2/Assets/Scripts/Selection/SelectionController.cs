@@ -85,7 +85,6 @@ public class SelectionController : MonoBehaviour
    
     private void Update()
     {
-        Debug.Log("Selection Controller: on hover current mode null " + (CurrentSelectionModeObj == null)+","+selectionMode.ToString());
         if (CursorSelect.Instance.IsMouseDown())
         {
             CursorSelect.Instance.UpdateSelectionPoints(!ScreenUIUtilities.IsCursorOverUI());
@@ -94,7 +93,6 @@ public class SelectionController : MonoBehaviour
         {
             if (ScreenUIUtilities.IsCursorOverUI())
             {
-                Debug.Log("Selection Controller: returning due to over UI");
 
                 return;
             }

@@ -123,7 +123,6 @@ public class Road : OverworldFeatureToWorldConverter
                 dir = dir.normalized;
                 Vector2Int centerOffset = new Vector2Int(Mathf.RoundToInt(dir.x * (width / 2)), Mathf.RoundToInt(dir.y * (width / 2)));
                 AddRoad(toGenerateIn, GetRoadTypeFromOverworldFeature(myFeature), roadStart, target, width);
-                Debug.Log("Generating road settlement connection from " + roadStart + " to " + target + " in batch " + toGenerateIn.coords);
             }
         }
     }
